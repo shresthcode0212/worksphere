@@ -4,10 +4,14 @@ from sqlalchemy.orm import Session
 from worksphere.db.dependencies import get_db
 from worksphere.models.user import User
 from worksphere.schemas.organization import (
+    ActiveOrganizationMembershipResponse,
     OrganizationCreate,
     OrganizationResponse,
 )
-from worksphere.security.dependencies import get_current_user
+from worksphere.security.dependencies import (
+    get_active_organization_membership,
+    get_current_user,
+)
 from worksphere.services.organizations import (
     create_organization,
     list_organizations,
@@ -65,3 +69,19 @@ def create_organization_endpoint(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
         ) from exc
+
+
+
+@router.get(
+    "/me/membership",
+    response_model=ActiveOrganizationMembershipResponse,
+)
+def get_my_organization_membership(
+    membership=Depends(get_active_organization_membership),
+):
+    """Return the current user's active organization membership."""
+
+    return {
+        "organization_id": membership.organization_id,
+        "role": membership.role,
+    }

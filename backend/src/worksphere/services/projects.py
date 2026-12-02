@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from worksphere.models.organization_membership import OrganizationMembership
 from worksphere.models.project import Project
 from worksphere.models.project_member import ProjectMember
+from worksphere.models.user import User
 from worksphere.schemas.project import (
     ProjectCreate,
     ProjectMemberCreate,
@@ -266,10 +267,10 @@ def add_project_member(
                 )
             )
 
-            if current_manager is not None:
-                if current_manager.user_id == data.user_id:
-                    return current_manager
+            if current_manager is not None and current_manager.user_id == data.user_id:
+                return current_manager
 
+            if current_manager is not None:
                 db.delete(current_manager)
                 db.flush()
 
@@ -292,19 +293,40 @@ def add_project_member(
         db.commit()
         db.refresh(project_member)
 
-        return project_member
+        return _project_member_response(db, project_member)
 
     except IntegrityError:
         db.rollback()
         raise ValueError("The project membership could not be created. Please try again.") from None
+
+def _project_member_response(
+    db: Session,
+    project_member: ProjectMember,
+) -> dict:
+    user = db.get(User, project_member.user_id)
+
+    if user is None:
+        raise RuntimeError("Project member user could not be found.")
+
+    return {
+        "id": project_member.id,
+        "organization_id": project_member.organization_id,
+        "project_id": project_member.project_id,
+        "user_id": project_member.user_id,
+        "full_name": user.full_name,
+        "email": user.email,
+        "role": project_member.role,
+        "added_by": project_member.added_by,
+        "created_at": project_member.created_at,
+    }
 
 
 def list_project_members(
     db: Session,
     project_id: UUID,
     membership: OrganizationMembership,
-) -> list[ProjectMember] | None:
-    """List members of a project visible to the current user."""
+) -> list[dict] | None:
+    """List project members with their user details."""
 
     project = db.scalar(
         select(Project).where(
@@ -326,18 +348,34 @@ def list_project_members(
         )
 
         if assigned is None:
-            raise PermissionError("You must be assigned to this project to view its members.")
-
-    return list(
-        db.scalars(
-            select(ProjectMember)
-            .where(
-                ProjectMember.organization_id == membership.organization_id,
-                ProjectMember.project_id == project_id,
+            raise PermissionError(
+                "You must be assigned to this project to view its members."
             )
-            .order_by(ProjectMember.created_at.asc())
-        ).all()
-    )
+
+    rows = db.execute(
+        select(ProjectMember, User.full_name, User.email)
+        .join(User, User.id == ProjectMember.user_id)
+        .where(
+            ProjectMember.organization_id == membership.organization_id,
+            ProjectMember.project_id == project_id,
+        )
+        .order_by(ProjectMember.created_at.asc())
+    ).all()
+
+    return [
+        {
+            "id": member.id,
+            "organization_id": member.organization_id,
+            "project_id": member.project_id,
+            "user_id": member.user_id,
+            "full_name": full_name,
+            "email": email,
+            "role": member.role,
+            "added_by": member.added_by,
+            "created_at": member.created_at,
+        }
+        for member, full_name, email in rows
+    ]
 
 
 def remove_project_member(

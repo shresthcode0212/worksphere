@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import (
     BaseModel,
     ConfigDict,
+    EmailStr,
     Field,
     field_validator,
     model_validator,
@@ -145,6 +146,8 @@ class ProjectMemberResponse(BaseModel):
     organization_id: UUID
     project_id: UUID
     user_id: UUID
+    full_name: str
+    email: EmailStr
     role: str
     added_by: UUID
     created_at: datetime

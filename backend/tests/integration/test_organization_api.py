@@ -177,3 +177,62 @@ def test_list_organizations_without_token_returns_401(client):
     response = client.get("/api/v1/organizations")
 
     assert response.status_code == 401
+
+
+def test_user_can_get_active_organization_membership(client, db_session):
+    platform = register_user(
+        client,
+        "membershipplatform@example.com",
+        "Platform Admin",
+    )
+    organization_admin = register_user(
+        client,
+        "membershipadmin@example.com",
+        "Organization Admin",
+    )
+
+    make_platform_admin(db_session, "membershipplatform@example.com")
+
+    create_response = client.post(
+        "/api/v1/organizations",
+        headers={"Authorization": f"Bearer {platform['access_token']}"},
+        json={
+            "name": "Membership Test",
+            "slug": "membership-test",
+            "admin_email": "membershipadmin@example.com",
+        },
+    )
+    assert create_response.status_code == 201
+
+    response = client.get(
+        "/api/v1/organizations/me/membership",
+        headers={
+            "Authorization": f"Bearer {organization_admin['access_token']}"
+        },
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["organization_id"] == create_response.json()["id"]
+    assert data["role"] == "admin"
+
+
+def test_user_without_membership_gets_403(client):
+    user = register_user(
+        client,
+        "nomembership@example.com",
+        "No Membership",
+    )
+
+    response = client.get(
+        "/api/v1/organizations/me/membership",
+        headers={"Authorization": f"Bearer {user['access_token']}"},
+    )
+
+    assert response.status_code == 403
+
+
+def test_membership_endpoint_without_token_returns_401(client):
+    response = client.get("/api/v1/organizations/me/membership")
+
+    assert response.status_code == 401

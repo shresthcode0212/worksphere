@@ -28,6 +28,16 @@ class LoginRequest(BaseModel):
     @classmethod
     def normalize_email(cls, value: str) -> str:
         return value.strip().lower()
+    
+class UpdateProfileRequest(BaseModel):
+    full_name: str = Field(min_length=2, max_length=100)
+
+    @field_validator("full_name", mode="before")
+    @classmethod
+    def normalize_full_name(cls, value: str) -> str:
+        if isinstance(value, str):
+            return value.strip()
+        return value
 
 
 class UserResponse(BaseModel):

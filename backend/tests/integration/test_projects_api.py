@@ -1369,6 +1369,8 @@ def test_admin_can_list_project_members(client, db_session):
     assert response.status_code == 200
     assert len(response.json()) == 1
     assert response.json()[0]["user_id"] == str(employee_user.id)
+    assert response.json()[0]["full_name"] == "List Members Employee"
+    assert response.json()[0]["email"] == "listmembersemployee@example.com"
 
 
 def test_assigned_employee_can_list_project_members(client, db_session):
@@ -1409,7 +1411,8 @@ def test_assigned_employee_can_list_project_members(client, db_session):
     assert response.status_code == 200
     assert len(response.json()) == 1
     assert response.json()[0]["user_id"] == str(employee_user.id)
-
+    assert response.json()[0]["full_name"] == "Assigned List Employee"
+    assert response.json()[0]["email"] == "assignedlistemployee@example.com"
 
 def test_unassigned_employee_cannot_list_project_members(client, db_session):
     register_user(client, "unassignedlistadmin@example.com", "Unassigned List Admin")

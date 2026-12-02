@@ -60,3 +60,8 @@ class OrganizationResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class ActiveOrganizationMembershipResponse(BaseModel):
+    organization_id: UUID
+    role: str
