@@ -1,0 +1,383 @@
+.projects-main {
+  min-width: 0;
+}
+
+.projects-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.projects-header h1 {
+  margin: 8px 0;
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+
+.projects-primary-button,
+.projects-secondary-button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 17px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.projects-primary-button {
+  background: #5b55d9;
+  color: #fff;
+}
+
+.projects-primary-button:hover {
+  background: #4842bd;
+  transform: translateY(-1px);
+}
+
+.projects-primary-button:disabled,
+.projects-secondary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+}
+
+.projects-secondary-button {
+  background: #f0f1f5;
+  color: #454653;
+}
+
+.projects-secondary-button:hover {
+  background: #e5e6ed;
+}
+
+.projects-error {
+  margin-bottom: 22px;
+  padding: 13px 16px;
+  border: 1px solid #f2caca;
+  border-radius: 9px;
+  background: #fff2f2;
+  color: #a12b2b;
+}
+
+.projects-form-panel,
+.projects-card,
+.projects-empty {
+  border: 1px solid #e9eaf0;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.projects-form-panel {
+  margin-bottom: 28px;
+  padding: 24px;
+}
+
+.projects-section-heading {
+  margin-bottom: 22px;
+}
+
+.projects-section-heading h2,
+.projects-results-heading h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.projects-section-heading p {
+  margin: 6px 0 0;
+  color: #858694;
+  font-size: 13px;
+}
+
+.projects-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.projects-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.projects-field label {
+  color: #444552;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.projects-field label span {
+  color: #9293a0;
+  font-weight: 400;
+}
+
+.projects-field input,
+.projects-field textarea {
+  width: 100%;
+  border: 1px solid #dedfe7;
+  border-radius: 8px;
+  padding: 11px 12px;
+  background: #fff;
+  color: #252633;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.projects-field input:focus,
+.projects-field textarea:focus,
+.projects-search:focus-within {
+  border-color: #7771e5;
+  box-shadow: 0 0 0 3px rgb(91 85 217 / 10%);
+}
+
+.projects-field textarea {
+  resize: vertical;
+}
+
+.projects-description-field {
+  grid-column: 1 / -1;
+}
+
+.projects-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.projects-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.projects-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(360px, 100%);
+  border: 1px solid #e3e4eb;
+  border-radius: 9px;
+  padding: 0 12px;
+  background: #fff;
+}
+
+.projects-search span {
+  color: #9293a0;
+  font-size: 22px;
+}
+
+.projects-search input {
+  width: 100%;
+  border: 0;
+  outline: none;
+  padding: 11px 0;
+  background: transparent;
+  color: #292a36;
+  font: inherit;
+  font-size: 13px;
+}
+
+.projects-filters {
+  display: flex;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 9px;
+  background: #eeeff4;
+}
+
+.projects-filter {
+  border: 0;
+  border-radius: 7px;
+  padding: 8px 13px;
+  background: transparent;
+  color: #777887;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.projects-filter.active {
+  background: #fff;
+  color: #4540b8;
+  box-shadow: 0 1px 3px rgb(20 20 40 / 8%);
+}
+
+.projects-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.projects-results-heading span {
+  color: #9293a0;
+  font-size: 12px;
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.projects-card {
+  min-width: 0;
+  padding: 21px;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.projects-card:hover {
+  border-color: #d4d2f7;
+  transform: translateY(-2px);
+}
+
+.projects-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 19px;
+}
+
+.projects-card-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 11px;
+  background: #eeedff;
+  color: #5b55d9;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.projects-status {
+  border-radius: 20px;
+  padding: 5px 10px;
+  background: #f0f1f5;
+  color: #777887;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.projects-status.active {
+  background: #e7f7ed;
+  color: #26834b;
+}
+
+.projects-status.archived {
+  background: #f0f0f2;
+  color: #737480;
+}
+
+.projects-card h3 {
+  overflow: hidden;
+  margin: 0 0 5px;
+  color: #292a36;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.projects-card-slug {
+  margin: 0 0 14px;
+  color: #9293a0;
+  font-size: 12px;
+}
+
+.projects-card-description {
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: 40px;
+  margin: 0 0 19px;
+  color: #6e6f7d;
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.projects-card-footer {
+  border-top: 1px solid #f0f0f4;
+  padding-top: 13px;
+  color: #9293a0;
+  font-size: 11px;
+}
+
+.projects-empty {
+  padding: 60px 24px;
+  text-align: center;
+}
+
+.projects-empty-icon {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  margin: 0 auto 17px;
+  border-radius: 15px;
+  background: #eeedff;
+  color: #5b55d9;
+  font-size: 24px;
+}
+
+.projects-empty h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.projects-empty p {
+  margin: 0 auto 20px;
+  color: #858694;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .projects-main {
+    padding: 32px 25px;
+  }
+}
+
+@media (max-width: 650px) {
+  .projects-header {
+    flex-direction: column;
+  }
+
+  .projects-form-grid,
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .projects-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .projects-search {
+    width: 100%;
+  }
+
+  .projects-filters {
+    align-self: flex-start;
+  }
+
+  .projects-form-panel {
+    padding: 18px;
+  }
+}

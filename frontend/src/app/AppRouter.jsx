@@ -1,16 +1,11 @@
-
-import {
-  BrowserRouter,
-  Navigate,
-  Route,
-  Routes,
-  useLocation,
-} from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 
 import { useAuth } from '../features/auth/useAuth';
 import LoginPage from '../features/auth/LoginPage';
 import RegisterPage from '../features/auth/RegisterPage';
 import CreateOrganizationPage from '../features/organizations/CreateOrganizationPage';
+import DashboardPage from '../features/dashboard/DashboardPage';
+import ProjectsPage from '../features/projects/ProjectsPage';
 
 function PlaceholderPage({ title }) {
   return (
@@ -30,13 +25,7 @@ function ProtectedRoute({ children }) {
   }
 
   if (!isAuthenticated) {
-    return (
-      <Navigate
-        to="/login"
-        state={{ from: location }}
-        replace
-      />
-    );
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   return children;
@@ -73,10 +62,7 @@ export default function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route
-          path="/"
-          element={<Navigate to="/dashboard" replace />}
-        />
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
         <Route
           path="/login"
@@ -100,7 +86,7 @@ export default function AppRouter() {
           path="/dashboard"
           element={
             <ProtectedRoute>
-              <PlaceholderPage title="Dashboard" />
+              <DashboardPage />
             </ProtectedRoute>
           }
         />
@@ -109,7 +95,7 @@ export default function AppRouter() {
           path="/projects"
           element={
             <ProtectedRoute>
-              <PlaceholderPage title="Projects" />
+              <ProjectsPage />
             </ProtectedRoute>
           }
         />
@@ -143,10 +129,7 @@ export default function AppRouter() {
           }
         />
 
-        <Route
-          path="*"
-          element={<PlaceholderPage title="Page not found" />}
-        />
+        <Route path="*" element={<PlaceholderPage title="Page not found" />} />
       </Routes>
     </BrowserRouter>
   );

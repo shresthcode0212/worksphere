@@ -1,10 +1,6 @@
-
 const API_BASE_URL = '/api/v1';
 
-export async function apiRequest(
-  endpoint,
-  { method = 'GET', body, token, headers = {} } = {},
-) {
+export async function apiRequest(endpoint, { method = 'GET', body, token, headers = {} } = {}) {
   const requestHeaders = {
     ...headers,
   };
@@ -27,15 +23,11 @@ export async function apiRequest(
       credentials: 'include',
     });
   } catch {
-    throw new Error(
-      'Unable to connect to the server. Please try again.',
-    );
+    throw new Error('Unable to connect to the server. Please try again.');
   }
 
   const contentType = response.headers.get('content-type');
-  const data = contentType?.includes('application/json')
-    ? await response.json()
-    : null;
+  const data = contentType?.includes('application/json') ? await response.json() : null;
 
   if (!response.ok) {
     const detail = data?.detail;
@@ -44,7 +36,9 @@ export async function apiRequest(
       ? detail.map((item) => item.msg).join(', ')
       : detail || 'Something went wrong. Please try again.';
 
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
   }
 
   return data;
