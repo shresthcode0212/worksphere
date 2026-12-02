@@ -1,0 +1,140 @@
+
+.organization-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #f5f7fb;
+  font-family: Inter, sans-serif;
+}
+
+.organization-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 40px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.06);
+}
+
+.organization-brand {
+  margin-bottom: 32px;
+  color: #2563eb;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+}
+
+.organization-card h1 {
+  margin: 0 0 8px;
+  color: #111827;
+  font-size: 28px;
+  letter-spacing: -0.8px;
+}
+
+.organization-description {
+  margin: 0 0 28px;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.organization-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.organization-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.organization-field label {
+  color: #374151;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.organization-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  outline: none;
+  background: #ffffff;
+  color: #111827;
+  font-size: 14px;
+}
+
+.organization-field input::placeholder {
+  color: #9ca3af;
+}
+
+.organization-field input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.organization-field small {
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.organization-button {
+  width: 100%;
+  margin-top: 4px;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.organization-button:hover {
+  background: #1d4ed8;
+}
+
+.organization-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.organization-error {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.organization-success {
+  padding: 13px;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 13px;
+}
+
+.organization-success p {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .organization-card {
+    padding: 28px 22px;
+  }
+}
