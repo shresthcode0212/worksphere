@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import select
@@ -8,7 +9,7 @@ from worksphere.models.organization_membership import OrganizationMembership
 from worksphere.models.project import Project
 from worksphere.models.project_member import ProjectMember
 from worksphere.models.task import Task
-from worksphere.schemas.task import TaskCreate
+from worksphere.schemas.task import TaskCreate, TaskUpdate
 
 
 def create_task(
@@ -28,6 +29,9 @@ def create_task(
 
     if project is None:
         return None
+
+    if project.status == "archived":
+        raise PermissionError("Archived projects are read-only.")
 
     is_project_manager = (
         db.scalar(
@@ -156,11 +160,6 @@ def get_task(
     return task
 
 
-from datetime import UTC, datetime
-
-from worksphere.schemas.task import TaskUpdate
-
-
 def update_task(
     db: Session,
     task_id: UUID,
@@ -178,6 +177,19 @@ def update_task(
 
     if task is None:
         return None
+
+    project = db.scalar(
+        select(Project).where(
+            Project.id == task.project_id,
+            Project.organization_id == membership.organization_id,
+        )
+    )
+
+    if project is None:
+        return None
+
+    if project.status == "archived":
+        raise PermissionError("Archived projects are read-only.")
 
     is_project_manager = (
         db.scalar(
@@ -198,6 +210,9 @@ def update_task(
 
     update_data = data.model_dump(exclude_unset=True)
 
+    if not is_privileged and set(update_data) != {"status"}:
+        raise PermissionError("Employees can only update task status.")
+
     if "assigned_to" in update_data and update_data["assigned_to"] is not None:
         assignee = db.scalar(
             select(ProjectMember.id).where(
@@ -212,7 +227,8 @@ def update_task(
 
     if "status" in update_data:
         if update_data["status"] == "completed":
-            task.completed_at = datetime.now(UTC)
+            if task.status != "completed":
+                task.completed_at = datetime.now(UTC)
         else:
             task.completed_at = None
 
@@ -247,6 +263,19 @@ def delete_task(
 
     if task is None:
         return None
+
+    project = db.scalar(
+        select(Project).where(
+            Project.id == task.project_id,
+            Project.organization_id == membership.organization_id,
+        )
+    )
+
+    if project is None:
+        return None
+
+    if project.status == "archived":
+        raise PermissionError("Archived projects are read-only.")
 
     is_project_manager = (
         db.scalar(

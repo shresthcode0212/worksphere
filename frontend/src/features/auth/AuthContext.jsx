@@ -9,7 +9,6 @@ import {
 
 import AuthContext from './authContext';
 
-
 // Share one refresh request if React Strict Mode runs the effect twice.
 let refreshPromise = null;
 
@@ -92,9 +91,5 @@ export function AuthProvider({ children }) {
     logout,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

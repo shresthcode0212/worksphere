@@ -644,6 +644,57 @@ def test_completing_task_sets_completed_at(
     assert response.json()["completed_at"] is not None
 
 
+def test_updating_completed_task_preserves_completed_at(
+    client,
+    db_session,
+):
+    user = register_user(
+        client,
+        "taskpreservetimeadmin@example.com",
+        "Task Preserve Time Admin",
+    )
+
+    organization, db_user = create_organization_membership(
+        db_session,
+        "taskpreservetimeadmin@example.com",
+        "admin",
+    )
+
+    project = create_project_record(
+        db_session,
+        organization,
+        db_user,
+    )
+
+    create_response = client.post(
+        f"/api/v1/projects/{project.id}/tasks",
+        headers=auth_headers(user),
+        json={"title": "Completed task"},
+    )
+
+    task_id = create_response.json()["id"]
+
+    complete_response = client.patch(
+        f"/api/v1/projects/tasks/{task_id}",
+        headers=auth_headers(user),
+        json={"status": "completed"},
+    )
+
+    assert complete_response.status_code == 200
+    original_timestamp = complete_response.json()["completed_at"]
+    assert original_timestamp is not None
+
+    update_response = client.patch(
+        f"/api/v1/projects/tasks/{task_id}",
+        headers=auth_headers(user),
+        json={"title": "Updated completed task"},
+    )
+
+    assert update_response.status_code == 200
+    assert update_response.json()["title"] == "Updated completed task"
+    assert update_response.json()["completed_at"] == original_timestamp
+
+
 def test_reopening_task_clears_completed_at(
     client,
     db_session,
@@ -1511,3 +1562,146 @@ def test_unassigned_employee_cannot_get_task_details(
     )
 
     assert response.status_code == 404
+
+
+def test_admin_cannot_create_task_in_archived_project(client, db_session):
+    admin = register_user(client, "archivedtaskcreate@example.com", "Archived Task Admin")
+    organization, admin_user = create_organization_membership(
+        db_session, "archivedtaskcreate@example.com", "admin"
+    )
+    project = create_project_record(db_session, organization, admin_user)
+    headers = auth_headers(admin)
+
+    archive_response = client.post(
+        f"/api/v1/projects/{project.id}/archive",
+        headers=headers,
+    )
+    assert archive_response.status_code == 200
+
+    response = client.post(
+        f"/api/v1/projects/{project.id}/tasks",
+        headers=headers,
+        json={"title": "Should not be created"},
+    )
+
+    assert response.status_code == 403
+    assert db_session.scalar(select(Task).where(Task.project_id == project.id)) is None
+
+
+def test_admin_cannot_update_task_in_archived_project(client, db_session):
+    admin = register_user(client, "archivedtaskupdate@example.com", "Archived Update Admin")
+    organization, admin_user = create_organization_membership(
+        db_session, "archivedtaskupdate@example.com", "admin"
+    )
+    project = create_project_record(db_session, organization, admin_user)
+    headers = auth_headers(admin)
+
+    create_response = client.post(
+        f"/api/v1/projects/{project.id}/tasks",
+        headers=headers,
+        json={"title": "Original archived task"},
+    )
+    assert create_response.status_code == 201
+    task_id = create_response.json()["id"]
+
+    archive_response = client.post(
+        f"/api/v1/projects/{project.id}/archive",
+        headers=headers,
+    )
+    assert archive_response.status_code == 200
+
+    response = client.patch(
+        f"/api/v1/projects/tasks/{task_id}",
+        headers=headers,
+        json={"title": "Changed title"},
+    )
+
+    assert response.status_code == 403
+    task = db_session.scalar(select(Task).where(Task.id == task_id))
+    assert task.title == "Original archived task"
+
+
+def test_admin_cannot_delete_task_in_archived_project(client, db_session):
+    admin = register_user(client, "archivedtaskdelete@example.com", "Archived Delete Admin")
+    organization, admin_user = create_organization_membership(
+        db_session, "archivedtaskdelete@example.com", "admin"
+    )
+    project = create_project_record(db_session, organization, admin_user)
+    headers = auth_headers(admin)
+
+    create_response = client.post(
+        f"/api/v1/projects/{project.id}/tasks",
+        headers=headers,
+        json={"title": "Task that must remain"},
+    )
+    assert create_response.status_code == 201
+    task_id = create_response.json()["id"]
+
+    archive_response = client.post(
+        f"/api/v1/projects/{project.id}/archive",
+        headers=headers,
+    )
+    assert archive_response.status_code == 200
+
+    response = client.delete(
+        f"/api/v1/projects/tasks/{task_id}",
+        headers=headers,
+    )
+
+    assert response.status_code == 403
+    assert db_session.scalar(select(Task).where(Task.id == task_id)) is not None
+
+
+def test_employee_cannot_update_non_status_fields(client, db_session):
+    admin = register_user(client, "taskfieldadmin@example.com", "Task Field Admin")
+    organization, admin_user = create_organization_membership(
+        db_session, "taskfieldadmin@example.com", "admin"
+    )
+    project = create_project_record(db_session, organization, admin_user)
+
+    employee = register_user(client, "taskfieldemployee@example.com", "Task Field Employee")
+    employee_user = db_session.scalar(
+        select(User).where(User.email == "taskfieldemployee@example.com")
+    )
+
+    db_session.add(
+        OrganizationMembership(
+            organization_id=organization.id,
+            user_id=employee_user.id,
+            role="employee",
+            status="active",
+        )
+    )
+    db_session.flush()
+
+    db_session.add(
+        ProjectMember(
+            organization_id=organization.id,
+            project_id=project.id,
+            user_id=employee_user.id,
+            role="member",
+            added_by=admin_user.id,
+        )
+    )
+    db_session.flush()
+
+    create_response = client.post(
+        f"/api/v1/projects/{project.id}/tasks",
+        headers=auth_headers(admin),
+        json={
+            "title": "Original employee task",
+            "assigned_to": str(employee_user.id),
+        },
+    )
+    assert create_response.status_code == 201
+    task_id = create_response.json()["id"]
+
+    response = client.patch(
+        f"/api/v1/projects/tasks/{task_id}",
+        headers=auth_headers(employee),
+        json={"title": "Unauthorized title change"},
+    )
+
+    assert response.status_code == 403
+    task = db_session.scalar(select(Task).where(Task.id == task_id))
+    assert task.title == "Original employee task"

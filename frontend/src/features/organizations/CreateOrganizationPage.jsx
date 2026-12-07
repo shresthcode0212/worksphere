@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useAuth } from '../auth/useAuth';
 import { createOrganization } from '../../services/organizations';
@@ -28,7 +27,7 @@ function CreateOrganizationPage() {
           slug: slug.trim().toLowerCase(),
           admin_email: adminEmail.trim().toLowerCase(),
         },
-        accessToken,
+        accessToken
       );
 
       setSuccess(organization);
@@ -81,15 +80,11 @@ function CreateOrganizationPage() {
               onChange={(event) => setSlug(event.target.value)}
               required
             />
-            <small>
-              Use lowercase letters, numbers, and hyphens only.
-            </small>
+            <small>Use lowercase letters, numbers, and hyphens only.</small>
           </div>
 
           <div className="organization-field">
-            <label htmlFor="admin-email">
-              Initial administrator email
-            </label>
+            <label htmlFor="admin-email">Initial administrator email</label>
             <input
               id="admin-email"
               type="email"
@@ -99,9 +94,7 @@ function CreateOrganizationPage() {
               onChange={(event) => setAdminEmail(event.target.value)}
               required
             />
-            <small>
-              This person must already have a registered active account.
-            </small>
+            <small>This person must already have a registered active account.</small>
           </div>
 
           {error && (
@@ -118,11 +111,7 @@ function CreateOrganizationPage() {
             </div>
           )}
 
-          <button
-            className="organization-button"
-            type="submit"
-            disabled={isSubmitting}
-          >
+          <button className="organization-button" type="submit" disabled={isSubmitting}>
             {isSubmitting ? 'Creating...' : 'Create organization'}
           </button>
         </form>

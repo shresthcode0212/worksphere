@@ -1,0 +1,262 @@
+.organizations-page {
+  min-height: 100vh;
+  padding: 40px;
+  background: #f7f8fc;
+  color: #202334;
+}
+
+.organizations-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.organizations-back-link {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: #62677a;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.organizations-back-link:hover {
+  color: #343bdb;
+}
+
+.organizations-eyebrow {
+  margin: 0 0 8px;
+  color: #6266d9;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.organizations-header h1 {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+
+.organizations-description {
+  margin: 10px 0 0;
+  color: #777c8e;
+  font-size: 14px;
+}
+
+.organizations-create-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: #4549c9;
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.organizations-create-button:hover {
+  background: #3438ad;
+}
+
+.organizations-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.organizations-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid #e9eaf1;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.organizations-stat-card span {
+  color: #777c8e;
+  font-size: 13px;
+}
+
+.organizations-stat-card strong {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.organizations-content {
+  overflow: hidden;
+  border: 1px solid #e9eaf1;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.organizations-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  border-bottom: 1px solid #ececf2;
+}
+
+.organizations-toolbar h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.organizations-toolbar p {
+  margin: 7px 0 0;
+  color: #85899a;
+  font-size: 12px;
+}
+
+.organizations-filters {
+  display: flex;
+  gap: 10px;
+}
+
+.organizations-filters input,
+.organizations-filters select {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #e0e2eb;
+  border-radius: 7px;
+  background: #fff;
+  color: #34384a;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.organizations-filters input {
+  width: 220px;
+}
+
+.organizations-filters input:focus,
+.organizations-filters select:focus {
+  border-color: #686ce0;
+  box-shadow: 0 0 0 3px rgb(104 108 224 / 10%);
+}
+
+.organizations-table-wrapper {
+  overflow-x: auto;
+}
+
+.organizations-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.organizations-table th {
+  padding: 15px 24px;
+  background: #fafaff;
+  color: #85899a;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.organizations-table td {
+  padding: 19px 24px;
+  border-top: 1px solid #f0f0f5;
+  color: #606578;
+  font-size: 13px;
+}
+
+.organizations-table td strong {
+  color: #292d40;
+  font-size: 13px;
+}
+
+.organization-slug {
+  color: #777c8e;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.organization-status {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.organization-status.active {
+  background: #e7f7ee;
+  color: #23834d;
+}
+
+.organization-status.inactive {
+  background: #fff0ed;
+  color: #c34d3d;
+}
+
+.organizations-message {
+  padding: 52px 24px;
+  color: #85899a;
+  text-align: center;
+  font-size: 13px;
+}
+
+.organizations-message h3 {
+  margin: 0 0 8px;
+  color: #34384a;
+  font-size: 17px;
+}
+
+.organizations-message p {
+  margin: 0;
+}
+
+.organizations-error {
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  border: 1px solid #f0c9c4;
+  border-radius: 8px;
+  background: #fff0ed;
+  color: #b33d31;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .organizations-page {
+    padding: 24px 16px;
+  }
+
+  .organizations-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .organizations-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .organizations-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 18px;
+  }
+
+  .organizations-filters {
+    flex-direction: column;
+  }
+
+  .organizations-filters input {
+    width: auto;
+  }
+}

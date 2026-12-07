@@ -1,14 +1,10 @@
-
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AppRouter from '../../app/AppRouter';
 import { AuthProvider } from '../auth/AuthContext';
 
-const {
-  refreshTokensMock,
-  createOrganizationMock,
-} = vi.hoisted(() => ({
+const { refreshTokensMock, createOrganizationMock } = vi.hoisted(() => ({
   refreshTokensMock: vi.fn(),
   createOrganizationMock: vi.fn(),
 }));
@@ -52,7 +48,7 @@ function renderApp(initialPath = '/organizations/new') {
   return render(
     <AuthProvider>
       <AppRouter />
-    </AuthProvider>,
+    </AuthProvider>
   );
 }
 
@@ -62,59 +58,45 @@ describe('Organization creation page', () => {
   });
 
   it('allows platform administrators to access the page', async () => {
-    refreshTokensMock.mockResolvedValue(
-      createAuthResponse(true),
-    );
+    refreshTokensMock.mockResolvedValue(createAuthResponse(true));
 
     renderApp();
 
     expect(
       await screen.findByRole('heading', {
         name: 'Create organization',
-      }),
+      })
     ).toBeInTheDocument();
 
-    expect(
-      screen.getByLabelText('Organization name'),
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Organization name')).toBeInTheDocument();
 
-    expect(
-      screen.getByLabelText('Organization slug'),
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Organization slug')).toBeInTheDocument();
 
-    expect(
-      screen.getByLabelText('Initial administrator email'),
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Initial administrator email')).toBeInTheDocument();
   });
 
   it('redirects regular users to the dashboard', async () => {
-    refreshTokensMock.mockResolvedValue(
-      createAuthResponse(false),
-    );
+    refreshTokensMock.mockResolvedValue(createAuthResponse(false));
 
     renderApp();
 
     expect(
       await screen.findByRole('heading', {
         name: 'Dashboard',
-      }),
+      })
     ).toBeInTheDocument();
 
     expect(
       screen.queryByRole('heading', {
         name: 'Create organization',
-      }),
+      })
     ).not.toBeInTheDocument();
   });
 
   it('creates an organization with the submitted data', async () => {
-    refreshTokensMock.mockResolvedValue(
-      createAuthResponse(true),
-    );
+    refreshTokensMock.mockResolvedValue(createAuthResponse(true));
 
-    createOrganizationMock.mockResolvedValue(
-      mockOrganization,
-    );
+    createOrganizationMock.mockResolvedValue(mockOrganization);
 
     renderApp();
 
@@ -122,36 +104,27 @@ describe('Organization creation page', () => {
       name: 'Create organization',
     });
 
-    fireEvent.change(
-      screen.getByLabelText('Organization name'),
-      {
-        target: { value: 'Acme Technologies' },
-      },
-    );
+    fireEvent.change(screen.getByLabelText('Organization name'), {
+      target: { value: 'Acme Technologies' },
+    });
 
-    fireEvent.change(
-      screen.getByLabelText('Organization slug'),
-      {
-        target: { value: 'acme-technologies' },
-      },
-    );
+    fireEvent.change(screen.getByLabelText('Organization slug'), {
+      target: { value: 'acme-technologies' },
+    });
 
-    fireEvent.change(
-      screen.getByLabelText('Initial administrator email'),
-      {
-        target: { value: 'admin@example.com' },
-      },
-    );
+    fireEvent.change(screen.getByLabelText('Initial administrator email'), {
+      target: { value: 'admin@example.com' },
+    });
 
     fireEvent.click(
       screen.getByRole('button', {
         name: 'Create organization',
-      }),
+      })
     );
 
-    expect(
-      await screen.findByRole('status'),
-    ).toHaveTextContent('Organization created successfully.');
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Organization created successfully.'
+    );
 
     expect(createOrganizationMock).toHaveBeenCalledWith(
       {
@@ -159,18 +132,14 @@ describe('Organization creation page', () => {
         slug: 'acme-technologies',
         admin_email: 'admin@example.com',
       },
-      'test-access-token',
+      'test-access-token'
     );
   });
 
   it('displays the created organization details', async () => {
-    refreshTokensMock.mockResolvedValue(
-      createAuthResponse(true),
-    );
+    refreshTokensMock.mockResolvedValue(createAuthResponse(true));
 
-    createOrganizationMock.mockResolvedValue(
-      mockOrganization,
-    );
+    createOrganizationMock.mockResolvedValue(mockOrganization);
 
     renderApp();
 
@@ -178,49 +147,34 @@ describe('Organization creation page', () => {
       name: 'Create organization',
     });
 
-    fireEvent.change(
-      screen.getByLabelText('Organization name'),
-      {
-        target: { value: 'Acme Technologies' },
-      },
-    );
+    fireEvent.change(screen.getByLabelText('Organization name'), {
+      target: { value: 'Acme Technologies' },
+    });
 
-    fireEvent.change(
-      screen.getByLabelText('Organization slug'),
-      {
-        target: { value: 'acme-technologies' },
-      },
-    );
+    fireEvent.change(screen.getByLabelText('Organization slug'), {
+      target: { value: 'acme-technologies' },
+    });
 
-    fireEvent.change(
-      screen.getByLabelText('Initial administrator email'),
-      {
-        target: { value: 'admin@example.com' },
-      },
-    );
+    fireEvent.change(screen.getByLabelText('Initial administrator email'), {
+      target: { value: 'admin@example.com' },
+    });
 
     fireEvent.click(
       screen.getByRole('button', {
         name: 'Create organization',
-      }),
+      })
     );
 
-    expect(
-      await screen.findByText('Name: Acme Technologies'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Name: Acme Technologies')).toBeInTheDocument();
 
-    expect(
-      screen.getByText('Slug: acme-technologies'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Slug: acme-technologies')).toBeInTheDocument();
   });
 
   it('displays an error when organization creation fails', async () => {
-    refreshTokensMock.mockResolvedValue(
-      createAuthResponse(true),
-    );
+    refreshTokensMock.mockResolvedValue(createAuthResponse(true));
 
     createOrganizationMock.mockRejectedValue(
-      new Error('An organization with this slug already exists.'),
+      new Error('An organization with this slug already exists.')
     );
 
     renderApp();
@@ -229,37 +183,26 @@ describe('Organization creation page', () => {
       name: 'Create organization',
     });
 
-    fireEvent.change(
-      screen.getByLabelText('Organization name'),
-      {
-        target: { value: 'Acme Technologies' },
-      },
-    );
+    fireEvent.change(screen.getByLabelText('Organization name'), {
+      target: { value: 'Acme Technologies' },
+    });
 
-    fireEvent.change(
-      screen.getByLabelText('Organization slug'),
-      {
-        target: { value: 'acme-technologies' },
-      },
-    );
+    fireEvent.change(screen.getByLabelText('Organization slug'), {
+      target: { value: 'acme-technologies' },
+    });
 
-    fireEvent.change(
-      screen.getByLabelText('Initial administrator email'),
-      {
-        target: { value: 'admin@example.com' },
-      },
-    );
+    fireEvent.change(screen.getByLabelText('Initial administrator email'), {
+      target: { value: 'admin@example.com' },
+    });
 
     fireEvent.click(
       screen.getByRole('button', {
         name: 'Create organization',
-      }),
+      })
     );
 
-    expect(
-      await screen.findByRole('alert'),
-    ).toHaveTextContent(
-      'An organization with this slug already exists.',
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'An organization with this slug already exists.'
     );
   });
 });

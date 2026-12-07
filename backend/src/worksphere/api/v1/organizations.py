@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -6,15 +8,24 @@ from worksphere.models.user import User
 from worksphere.schemas.organization import (
     ActiveOrganizationMembershipResponse,
     OrganizationCreate,
+    OrganizationMemberCreate,
+    OrganizationMemberResponse,
     OrganizationResponse,
+    OrganizationStatusUpdate,
+    OrganizationUpdate,
 )
 from worksphere.security.dependencies import (
     get_active_organization_membership,
     get_current_user,
 )
 from worksphere.services.organizations import (
+    add_organization_member,
     create_organization,
+    get_organization,
+    list_active_organization_members,
     list_organizations,
+    set_organization_active,
+    update_organization,
 )
 
 router = APIRouter(prefix="/organizations", tags=["Organizations"])
@@ -71,7 +82,6 @@ def create_organization_endpoint(
         ) from exc
 
 
-
 @router.get(
     "/me/membership",
     response_model=ActiveOrganizationMembershipResponse,
@@ -85,3 +95,162 @@ def get_my_organization_membership(
         "organization_id": membership.organization_id,
         "role": membership.role,
     }
+
+
+@router.get(
+    "/members",
+    response_model=list[OrganizationMemberResponse],
+)
+def list_organization_members_endpoint(
+    db: Session = Depends(get_db),
+    membership=Depends(get_active_organization_membership),
+):
+    """List active members of the current organization."""
+
+    try:
+        return list_active_organization_members(db, membership)
+
+    except PermissionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(exc),
+        ) from exc
+
+
+@router.post(
+    "/members",
+    response_model=OrganizationMemberResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def add_organization_member_endpoint(
+    data: OrganizationMemberCreate,
+    db: Session = Depends(get_db),
+    membership=Depends(get_active_organization_membership),
+):
+    """Add an existing user to the current organization."""
+
+    try:
+        return add_organization_member(db, membership, data)
+
+    except PermissionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(exc),
+        ) from exc
+
+    except LookupError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
+
+
+@router.get(
+    "/{organization_id}",
+    response_model=OrganizationResponse,
+)
+def get_organization_endpoint(
+    organization_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get organization details for platform administrators."""
+
+    try:
+        organization = get_organization(db, organization_id, current_user)
+
+        if organization is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Organization not found.",
+            )
+
+        return organization
+
+    except PermissionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(exc),
+        ) from exc
+
+
+@router.patch(
+    "/{organization_id}",
+    response_model=OrganizationResponse,
+)
+def update_organization_endpoint(
+    organization_id: UUID,
+    data: OrganizationUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update organization details for platform administrators."""
+
+    try:
+        organization = update_organization(
+            db,
+            organization_id,
+            data,
+            current_user,
+        )
+
+        if organization is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Organization not found.",
+            )
+
+        return organization
+
+    except PermissionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(exc),
+        ) from exc
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
+
+
+@router.patch(
+    "/{organization_id}/status",
+    response_model=OrganizationResponse,
+)
+def update_organization_status_endpoint(
+    organization_id: UUID,
+    data: OrganizationStatusUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Activate or deactivate an organization."""
+
+    try:
+        organization = set_organization_active(
+            db,
+            organization_id,
+            data.is_active,
+            current_user,
+        )
+
+        if organization is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Organization not found.",
+            )
+
+        return organization
+
+    except PermissionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(exc),
+        ) from exc

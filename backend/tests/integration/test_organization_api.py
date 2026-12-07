@@ -1,5 +1,8 @@
+import pytest
 from sqlalchemy import select
 
+from worksphere.models.organization import Organization
+from worksphere.models.organization_membership import OrganizationMembership
 from worksphere.models.user import User
 
 
@@ -206,9 +209,7 @@ def test_user_can_get_active_organization_membership(client, db_session):
 
     response = client.get(
         "/api/v1/organizations/me/membership",
-        headers={
-            "Authorization": f"Bearer {organization_admin['access_token']}"
-        },
+        headers={"Authorization": f"Bearer {organization_admin['access_token']}"},
     )
 
     assert response.status_code == 200
@@ -236,3 +237,522 @@ def test_membership_endpoint_without_token_returns_401(client):
     response = client.get("/api/v1/organizations/me/membership")
 
     assert response.status_code == 401
+
+
+def test_admin_can_list_active_organization_members(client, db_session):
+    platform = register_user(client, "membersplatform@example.com", "Platform Admin")
+    admin = register_user(client, "membersadmin@example.com", "Organization Admin")
+    register_user(client, "membersemployee@example.com", "Organization Employee")
+
+    make_platform_admin(db_session, "membersplatform@example.com")
+
+    create_response = client.post(
+        "/api/v1/organizations",
+        headers={"Authorization": f"Bearer {platform['access_token']}"},
+        json={
+            "name": "Members Test",
+            "slug": "members-test",
+            "admin_email": "membersadmin@example.com",
+        },
+    )
+    assert create_response.status_code == 201
+
+    organization_id = create_response.json()["id"]
+    employee_user = db_session.scalar(
+        select(User).where(User.email == "membersemployee@example.com")
+    )
+
+    db_session.add(
+        OrganizationMembership(
+            organization_id=organization_id,
+            user_id=employee_user.id,
+            role="employee",
+            status="active",
+        )
+    )
+    db_session.flush()
+
+    response = client.get(
+        "/api/v1/organizations/members",
+        headers={"Authorization": f"Bearer {admin['access_token']}"},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 2
+    assert {member["email"] for member in data} == {
+        "membersadmin@example.com",
+        "membersemployee@example.com",
+    }
+
+
+def test_employee_cannot_list_organization_members(client, db_session):
+    employee = register_user(client, "membersdenied@example.com", "Employee")
+    create_organization_membership(
+        db_session,
+        "membersdenied@example.com",
+        "employee",
+    )
+
+    response = client.get(
+        "/api/v1/organizations/members",
+        headers={"Authorization": f"Bearer {employee['access_token']}"},
+    )
+
+    assert response.status_code == 403
+
+
+def test_list_organization_members_without_token_returns_401(client):
+    response = client.get("/api/v1/organizations/members")
+
+    assert response.status_code == 401
+
+
+def create_organization_membership(db_session, email, role="admin"):
+    user = db_session.scalar(select(User).where(User.email == email))
+
+    organization = Organization(
+        name=f"{role.title()} Organization",
+        slug=f"{role}-organization-{user.id}",
+        created_by=user.id,
+    )
+    db_session.add(organization)
+    db_session.flush()
+
+    membership = OrganizationMembership(
+        organization_id=organization.id,
+        user_id=user.id,
+        role=role,
+        status="active",
+    )
+    db_session.add(membership)
+    db_session.flush()
+
+    return organization, user
+
+
+def test_admin_can_add_existing_user_to_organization(client, db_session):
+    admin = register_user(client, "addmemberadmin@example.com", "Organization Admin")
+    register_user(client, "addmemberuser@example.com", "New Member")
+    organization, _ = create_organization_membership(
+        db_session, "addmemberadmin@example.com", "admin"
+    )
+
+    response = client.post(
+        "/api/v1/organizations/members",
+        headers={"Authorization": f"Bearer {admin['access_token']}"},
+        json={"email": "addmemberuser@example.com", "role": "employee"},
+    )
+
+    assert response.status_code == 201
+    data = response.json()
+    added_user = db_session.scalar(select(User).where(User.email == "addmemberuser@example.com"))
+    assert data["user_id"] == str(added_user.id)
+    assert data["email"] == "addmemberuser@example.com"
+    assert data["full_name"] == "New Member"
+    assert data["role"] == "employee"
+
+    membership = db_session.scalar(
+        select(OrganizationMembership).where(
+            OrganizationMembership.organization_id == organization.id,
+            OrganizationMembership.user_id
+            == db_session.scalar(select(User).where(User.email == "addmemberuser@example.com")).id,
+        )
+    )
+    assert membership is not None
+    assert membership.status == "active"
+    assert membership.role == "employee"
+
+
+def test_adding_unknown_user_returns_404(client, db_session):
+    admin = register_user(client, "addmissingadmin@example.com", "Organization Admin")
+    create_organization_membership(db_session, "addmissingadmin@example.com", "admin")
+
+    response = client.post(
+        "/api/v1/organizations/members",
+        headers={"Authorization": f"Bearer {admin['access_token']}"},
+        json={"email": "missingmember@example.com", "role": "employee"},
+    )
+
+    assert response.status_code == 404
+
+
+def test_adding_inactive_user_returns_404(client, db_session):
+    admin = register_user(client, "addinactiveadmin@example.com", "Organization Admin")
+    register_user(client, "inactiveaddmember@example.com", "Inactive Member")
+    create_organization_membership(db_session, "addinactiveadmin@example.com", "admin")
+
+    inactive_user = db_session.scalar(
+        select(User).where(User.email == "inactiveaddmember@example.com")
+    )
+    inactive_user.is_active = False
+    db_session.flush()
+
+    response = client.post(
+        "/api/v1/organizations/members",
+        headers={"Authorization": f"Bearer {admin['access_token']}"},
+        json={"email": "inactiveaddmember@example.com", "role": "employee"},
+    )
+
+    assert response.status_code == 404
+
+
+def test_adding_user_with_existing_active_organization_returns_409(client, db_session):
+    admin = register_user(client, "addexistingadmin@example.com", "Organization Admin")
+    register_user(client, "alreadyorganized@example.com", "Existing Member")
+    create_organization_membership(db_session, "addexistingadmin@example.com", "admin")
+    create_organization_membership(db_session, "alreadyorganized@example.com", "admin")
+
+    response = client.post(
+        "/api/v1/organizations/members",
+        headers={"Authorization": f"Bearer {admin['access_token']}"},
+        json={"email": "alreadyorganized@example.com", "role": "employee"},
+    )
+
+    assert response.status_code == 409
+
+
+def test_non_admin_cannot_add_organization_members(client, db_session):
+    manager = register_user(client, "addmembermanager@example.com", "Organization Manager")
+    register_user(client, "manageraddtarget@example.com", "Target Member")
+    create_organization_membership(db_session, "addmembermanager@example.com", "manager")
+
+    response = client.post(
+        "/api/v1/organizations/members",
+        headers={"Authorization": f"Bearer {manager['access_token']}"},
+        json={"email": "manageraddtarget@example.com", "role": "employee"},
+    )
+
+    assert response.status_code == 403
+
+
+def test_add_organization_member_without_token_returns_401(client):
+    response = client.post(
+        "/api/v1/organizations/members",
+        json={"email": "someone@example.com", "role": "employee"},
+    )
+
+    assert response.status_code == 401
+
+
+def test_add_organization_member_rejects_invalid_role(client, db_session):
+    admin = register_user(client, "addinvalidroleadmin@example.com", "Organization Admin")
+    create_organization_membership(db_session, "addinvalidroleadmin@example.com", "admin")
+
+    response = client.post(
+        "/api/v1/organizations/members",
+        headers={"Authorization": f"Bearer {admin['access_token']}"},
+        json={"email": "someone@example.com", "role": "admin"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_inactive_user_cannot_be_initial_organization_admin(client, db_session):
+    platform = register_user(client, "inactiveplatform@example.com", "Platform Admin")
+    register_user(client, "inactiveorgadmin@example.com", "Inactive Admin")
+    make_platform_admin(db_session, "inactiveplatform@example.com")
+
+    inactive_user = db_session.scalar(
+        select(User).where(User.email == "inactiveorgadmin@example.com")
+    )
+    inactive_user.is_active = False
+    db_session.flush()
+
+    response = client.post(
+        "/api/v1/organizations",
+        headers={"Authorization": f"Bearer {platform['access_token']}"},
+        json={
+            "name": "Inactive Admin Organization",
+            "slug": "inactive-admin-org",
+            "admin_email": "inactiveorgadmin@example.com",
+        },
+    )
+
+    assert response.status_code == 404
+
+
+def test_user_with_existing_active_membership_cannot_be_initial_admin(client, db_session):
+    platform = register_user(client, "existingplatform@example.com", "Platform Admin")
+    register_user(client, "existingorgadmin@example.com", "Existing Admin")
+    make_platform_admin(db_session, "existingplatform@example.com")
+
+    create_organization_membership(db_session, "existingorgadmin@example.com", "admin")
+
+    response = client.post(
+        "/api/v1/organizations",
+        headers={"Authorization": f"Bearer {platform['access_token']}"},
+        json={
+            "name": "Second Organization",
+            "slug": "second-organization",
+            "admin_email": "existingorgadmin@example.com",
+        },
+    )
+
+    assert response.status_code == 409
+
+
+def test_platform_admin_cannot_assign_themselves_as_initial_admin(client, db_session):
+    platform = register_user(client, "selfadmin@example.com", "Platform Admin")
+    make_platform_admin(db_session, "selfadmin@example.com")
+
+    response = client.post(
+        "/api/v1/organizations",
+        headers={"Authorization": f"Bearer {platform['access_token']}"},
+        json={
+            "name": "Self Admin Organization",
+            "slug": "self-admin-organization",
+            "admin_email": "selfadmin@example.com",
+        },
+    )
+
+    assert response.status_code == 409
+
+
+def test_duplicate_organization_slug_returns_409(client, db_session):
+    platform = register_user(client, "duplicateslugplatform@example.com", "Platform Admin")
+    register_user(client, "duplicateslugadmin@example.com", "Organization Admin")
+    make_platform_admin(db_session, "duplicateslugplatform@example.com")
+
+    headers = {"Authorization": f"Bearer {platform['access_token']}"}
+
+    first_response = client.post(
+        "/api/v1/organizations",
+        headers=headers,
+        json={
+            "name": "First Organization",
+            "slug": "duplicate-test-org",
+            "admin_email": "duplicateslugadmin@example.com",
+        },
+    )
+
+    assert first_response.status_code == 201
+
+    second_response = client.post(
+        "/api/v1/organizations",
+        headers=headers,
+        json={
+            "name": "Second Organization",
+            "slug": "duplicate-test-org",
+            "admin_email": "duplicateslugadmin@example.com",
+        },
+    )
+
+    assert second_response.status_code == 409
+
+
+def test_platform_admin_is_not_automatically_organization_member(client, db_session):
+    platform = register_user(client, "notmemberplatform@example.com", "Platform Admin")
+    register_user(client, "notmemberorgadmin@example.com", "Organization Admin")
+    make_platform_admin(db_session, "notmemberplatform@example.com")
+
+    response = client.post(
+        "/api/v1/organizations",
+        headers={"Authorization": f"Bearer {platform['access_token']}"},
+        json={
+            "name": "Separate Admin Organization",
+            "slug": "separate-admin-organization",
+            "admin_email": "notmemberorgadmin@example.com",
+        },
+    )
+
+    assert response.status_code == 201
+
+    platform_user = db_session.scalar(
+        select(User).where(User.email == "notmemberplatform@example.com")
+    )
+    organization_admin = db_session.scalar(
+        select(User).where(User.email == "notmemberorgadmin@example.com")
+    )
+
+    platform_membership = db_session.scalar(
+        select(OrganizationMembership).where(
+            OrganizationMembership.user_id == platform_user.id,
+            OrganizationMembership.status == "active",
+        )
+    )
+    admin_membership = db_session.scalar(
+        select(OrganizationMembership).where(
+            OrganizationMembership.user_id == organization_admin.id,
+            OrganizationMembership.status == "active",
+        )
+    )
+
+    assert platform_membership is None
+    assert admin_membership is not None
+    assert admin_membership.role == "admin"
+
+
+def test_platform_admin_can_view_update_deactivate_and_reactivate_organization(client, db_session):
+    platform = register_user(client, "orgmanagementplatform@example.com", "Platform Admin")
+    register_user(client, "orgmanagementadmin@example.com", "Organization Admin")
+    make_platform_admin(db_session, "orgmanagementplatform@example.com")
+
+    create_response = client.post(
+        "/api/v1/organizations",
+        headers={"Authorization": f"Bearer {platform['access_token']}"},
+        json={
+            "name": "Management Test",
+            "slug": "management-test",
+            "admin_email": "orgmanagementadmin@example.com",
+        },
+    )
+    assert create_response.status_code == 201
+    organization_id = create_response.json()["id"]
+    headers = {"Authorization": f"Bearer {platform['access_token']}"}
+
+    detail_response = client.get(
+        f"/api/v1/organizations/{organization_id}",
+        headers=headers,
+    )
+    assert detail_response.status_code == 200
+    assert detail_response.json()["slug"] == "management-test"
+
+    update_response = client.patch(
+        f"/api/v1/organizations/{organization_id}",
+        headers=headers,
+        json={"name": "Updated Management Test", "slug": "updated-management-test"},
+    )
+    assert update_response.status_code == 200
+    assert update_response.json()["name"] == "Updated Management Test"
+    assert update_response.json()["slug"] == "updated-management-test"
+
+    deactivate_response = client.patch(
+        f"/api/v1/organizations/{organization_id}/status",
+        headers=headers,
+        json={"is_active": False},
+    )
+    assert deactivate_response.status_code == 200
+    assert deactivate_response.json()["is_active"] is False
+
+    reactivate_response = client.patch(
+        f"/api/v1/organizations/{organization_id}/status",
+        headers=headers,
+        json={"is_active": True},
+    )
+    assert reactivate_response.status_code == 200
+    assert reactivate_response.json()["is_active"] is True
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"name": None},
+        {"slug": None},
+        {},
+        {"name": "   "},
+        {"slug": "   "},
+    ],
+)
+def test_organization_update_rejects_invalid_payloads(client, db_session, payload):
+    platform = register_user(
+        client,
+        "orgvalidationplatform@example.com",
+        "Platform Admin",
+    )
+    register_user(
+        client,
+        "orgvalidationadmin@example.com",
+        "Organization Admin",
+    )
+    make_platform_admin(db_session, "orgvalidationplatform@example.com")
+
+    create_response = client.post(
+        "/api/v1/organizations",
+        headers={"Authorization": f"Bearer {platform['access_token']}"},
+        json={
+            "name": "Validation Test",
+            "slug": "validation-test",
+            "admin_email": "orgvalidationadmin@example.com",
+        },
+    )
+    assert create_response.status_code == 201
+
+    organization_id = create_response.json()["id"]
+
+    response = client.patch(
+        f"/api/v1/organizations/{organization_id}",
+        headers={"Authorization": f"Bearer {platform['access_token']}"},
+        json=payload,
+    )
+
+    assert response.status_code == 422
+
+
+def test_non_platform_admin_cannot_manage_organizations(client, db_session):
+    admin = register_user(client, "orgmanagementdenied@example.com", "Regular User")
+    organization, _ = create_organization_membership(
+        db_session, "orgmanagementdenied@example.com", "admin"
+    )
+    organization_id = str(organization.id)
+    headers = {"Authorization": f"Bearer {admin['access_token']}"}
+
+    detail_response = client.get(
+        f"/api/v1/organizations/{organization_id}",
+        headers=headers,
+    )
+    assert detail_response.status_code == 403
+
+    update_response = client.patch(
+        f"/api/v1/organizations/{organization_id}",
+        headers=headers,
+        json={"name": "Unauthorized Change"},
+    )
+    assert update_response.status_code == 403
+
+    status_response = client.patch(
+        f"/api/v1/organizations/{organization_id}/status",
+        headers=headers,
+        json={"is_active": False},
+    )
+    assert status_response.status_code == 403
+
+
+def test_deactivation_preserves_membership_and_reactivation_restores_access(client, db_session):
+    member = register_user(client, "orglifecyclemember@example.com", "Organization Member")
+    organization, member_user = create_organization_membership(
+        db_session, "orglifecyclemember@example.com", "admin"
+    )
+
+    platform = register_user(client, "orglifecycleplatform@example.com", "Platform Admin")
+    make_platform_admin(db_session, "orglifecycleplatform@example.com")
+
+    organization_id = str(organization.id)
+    member_headers = {"Authorization": f"Bearer {member['access_token']}"}
+    platform_headers = {"Authorization": f"Bearer {platform['access_token']}"}
+
+    membership_url = "/api/v1/organizations/me/membership"
+    projects_url = "/api/v1/projects"
+    status_url = f"/api/v1/organizations/{organization_id}/status"
+
+    assert client.get(membership_url, headers=member_headers).status_code == 200
+    assert client.get(projects_url, headers=member_headers).status_code == 200
+
+    deactivate_response = client.patch(
+        status_url,
+        headers=platform_headers,
+        json={"is_active": False},
+    )
+    assert deactivate_response.status_code == 200
+
+    membership = db_session.scalar(
+        select(OrganizationMembership).where(
+            OrganizationMembership.organization_id == organization.id,
+            OrganizationMembership.user_id == member_user.id,
+        )
+    )
+    assert membership is not None
+    assert membership.status == "active"
+
+    assert client.get(membership_url, headers=member_headers).status_code == 403
+    assert client.get(projects_url, headers=member_headers).status_code == 403
+
+    reactivate_response = client.patch(
+        status_url,
+        headers=platform_headers,
+        json={"is_active": True},
+    )
+    assert reactivate_response.status_code == 200
+
+    assert client.get(membership_url, headers=member_headers).status_code == 200
+    assert client.get(projects_url, headers=member_headers).status_code == 200

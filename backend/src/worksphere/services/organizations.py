@@ -5,7 +5,11 @@ from sqlalchemy.orm import Session
 from worksphere.models.organization import Organization
 from worksphere.models.organization_membership import OrganizationMembership
 from worksphere.models.user import User
-from worksphere.schemas.organization import OrganizationCreate
+from worksphere.schemas.organization import (
+    OrganizationCreate,
+    OrganizationMemberCreate,
+    OrganizationUpdate,
+)
 
 
 def create_organization(
@@ -104,3 +108,169 @@ def list_organizations(
             )
         ).all()
     )
+
+
+def list_active_organization_members(
+    db: Session,
+    membership: OrganizationMembership,
+) -> list[dict]:
+    """List active users in the current organization for project management."""
+
+    if membership.role not in {"admin", "manager"}:
+        raise PermissionError("Only organization admins and managers can view members.")
+
+    members = db.execute(
+        select(
+            User.id.label("user_id"),
+            User.full_name,
+            User.email,
+            OrganizationMembership.role,
+        )
+        .join(OrganizationMembership, OrganizationMembership.user_id == User.id)
+        .where(
+            OrganizationMembership.organization_id == membership.organization_id,
+            OrganizationMembership.status == "active",
+            User.is_active.is_(True),
+        )
+        .order_by(User.full_name)
+    ).all()
+
+    return [dict(member._mapping) for member in members]
+
+
+def add_organization_member(
+    db: Session,
+    membership: OrganizationMembership,
+    data: OrganizationMemberCreate,
+) -> dict:
+    """Add an existing active user to the current organization."""
+
+    if membership.role != "admin":
+        raise PermissionError("Only organization administrators can add members.")
+
+    user = db.scalar(select(User).where(User.email == data.email))
+
+    if user is None or not user.is_active:
+        raise LookupError("An active user with this email was not found.")
+
+    existing_membership = db.scalar(
+        select(OrganizationMembership).where(
+            OrganizationMembership.organization_id == membership.organization_id,
+            OrganizationMembership.user_id == user.id,
+        )
+    )
+
+    if existing_membership:
+        raise ValueError("This user already has a membership in this organization.")
+
+    active_membership = db.scalar(
+        select(OrganizationMembership).where(
+            OrganizationMembership.user_id == user.id,
+            OrganizationMembership.status == "active",
+        )
+    )
+
+    if active_membership:
+        raise ValueError("This user already belongs to an active organization.")
+
+    new_membership = OrganizationMembership(
+        organization_id=membership.organization_id,
+        user_id=user.id,
+        role=data.role,
+        status="active",
+    )
+
+    try:
+        db.add(new_membership)
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise ValueError(
+            "This user already belongs to an active organization or has a membership here."
+        ) from None
+
+    return {
+        "user_id": user.id,
+        "full_name": user.full_name,
+        "email": user.email,
+        "role": new_membership.role,
+    }
+
+
+def get_organization(
+    db: Session,
+    organization_id,
+    platform_admin: User,
+) -> Organization | None:
+    """Get an organization by ID for platform administrators."""
+
+    if not platform_admin.is_platform_admin:
+        raise PermissionError("Only platform administrators can view organization details.")
+
+    return db.scalar(select(Organization).where(Organization.id == organization_id))
+
+
+def update_organization(
+    db: Session,
+    organization_id,
+    data: OrganizationUpdate,
+    platform_admin: User,
+) -> Organization | None:
+    """Update organization details for platform administrators."""
+
+    if not platform_admin.is_platform_admin:
+        raise PermissionError("Only platform administrators can update organizations.")
+
+    organization = db.get(Organization, organization_id)
+
+    if organization is None:
+        return None
+
+    update_data = data.model_dump(exclude_unset=True)
+
+    if "slug" in update_data:
+        existing = db.scalar(
+            select(Organization).where(
+                Organization.slug == update_data["slug"],
+                Organization.id != organization_id,
+            )
+        )
+
+        if existing is not None:
+            raise ValueError("An organization with this slug already exists.")
+
+    for field, value in update_data.items():
+        setattr(organization, field, value)
+
+    try:
+        db.commit()
+        db.refresh(organization)
+        return organization
+
+    except IntegrityError:
+        db.rollback()
+        raise ValueError("An organization with this slug already exists.") from None
+
+
+def set_organization_active(
+    db: Session,
+    organization_id,
+    is_active: bool,
+    platform_admin: User,
+) -> Organization | None:
+    """Activate or deactivate an organization without changing memberships."""
+
+    if not platform_admin.is_platform_admin:
+        raise PermissionError("Only platform administrators can change organization status.")
+
+    organization = db.get(Organization, organization_id)
+
+    if organization is None:
+        return None
+
+    organization.is_active = is_active
+
+    db.commit()
+    db.refresh(organization)
+
+    return organization

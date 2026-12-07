@@ -71,16 +71,29 @@ function DashboardPage() {
 
         <p className="sidebar-label">WORKSPACE</p>
 
+        <p className="sidebar-label">{hasNoOrganization ? 'PLATFORM' : 'WORKSPACE'}</p>
+
         <nav className="dashboard-nav" aria-label="Main navigation">
           <Link className="nav-link active" to="/dashboard">
             <span>▦</span> Overview
           </Link>
-          <Link className="nav-link" to="/projects">
-            <span>▤</span> Projects
-          </Link>
-          <Link className="nav-link" to="/tasks">
-            <span>✓</span> Tasks
-          </Link>
+
+          {!hasNoOrganization && (
+            <>
+              <Link className="nav-link" to="/organization/members">
+                <span>♙</span> Members
+              </Link>
+
+              <Link className="nav-link" to="/projects">
+                <span>▤</span> Projects
+              </Link>
+
+              <Link className="nav-link" to="/tasks">
+                <span>✓</span> Tasks
+              </Link>
+            </>
+          )}
+
           <Link className="nav-link" to="/settings">
             <span>⚙</span> Settings
           </Link>
@@ -88,6 +101,11 @@ function DashboardPage() {
           {user?.is_platform_admin && (
             <>
               <p className="sidebar-label sidebar-label-spaced">ADMINISTRATION</p>
+
+              <Link className="nav-link" to="/organizations">
+                <span>▦</span> All organizations
+              </Link>
+
               <Link className="nav-link" to="/organizations/new">
                 <span>＋</span> Create organization
               </Link>

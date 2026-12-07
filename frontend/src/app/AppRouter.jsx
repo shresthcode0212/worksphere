@@ -4,8 +4,11 @@ import { useAuth } from '../features/auth/useAuth';
 import LoginPage from '../features/auth/LoginPage';
 import RegisterPage from '../features/auth/RegisterPage';
 import CreateOrganizationPage from '../features/organizations/CreateOrganizationPage';
+import OrganizationsPage from '../features/organizations/OrganizationsPage';
+import OrganizationMembersPage from '../features/organizations/OrganizationMembersPage';
 import DashboardPage from '../features/dashboard/DashboardPage';
 import ProjectsPage from '../features/projects/ProjectsPage';
+import ProjectDetailsPage from '../features/projects/ProjectDetailsPage';
 
 function PlaceholderPage({ title }) {
   return (
@@ -119,6 +122,16 @@ export default function AppRouter() {
         />
 
         <Route
+          path="/organizations"
+          element={
+            <ProtectedRoute>
+              <PlatformAdminRoute>
+                <OrganizationsPage />
+              </PlatformAdminRoute>
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/organizations/new"
           element={
             <ProtectedRoute>
@@ -129,7 +142,24 @@ export default function AppRouter() {
           }
         />
 
+        <Route
+          path="/organization/members"
+          element={
+            <ProtectedRoute>
+              <OrganizationMembersPage />
+            </ProtectedRoute>
+          }
+        />
+
         <Route path="*" element={<PlaceholderPage title="Page not found" />} />
+        <Route
+          path="/projects/:projectId"
+          element={
+            <ProtectedRoute>
+              <ProjectDetailsPage />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );

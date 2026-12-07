@@ -1414,6 +1414,7 @@ def test_assigned_employee_can_list_project_members(client, db_session):
     assert response.json()[0]["full_name"] == "Assigned List Employee"
     assert response.json()[0]["email"] == "assignedlistemployee@example.com"
 
+
 def test_unassigned_employee_cannot_list_project_members(client, db_session):
     register_user(client, "unassignedlistadmin@example.com", "Unassigned List Admin")
     organization, admin_db_user = create_organization_membership(
@@ -1681,3 +1682,245 @@ def test_admin_can_remove_project_manager(client, db_session):
     )
 
     assert remaining_manager is None
+
+
+def test_archived_project_cannot_be_updated(client, db_session):
+    admin = register_user(client, "archivedupdate@example.com", "Archived Update Admin")
+    organization, db_user = create_organization_membership(
+        db_session, "archivedupdate@example.com", "admin"
+    )
+    project = create_project_record(
+        db_session, organization, db_user, "Archived Project", "archived-update"
+    )
+
+    headers = auth_headers(admin)
+    archive_response = client.post(f"/api/v1/projects/{project.id}/archive", headers=headers)
+    assert archive_response.status_code == 200
+
+    response = client.patch(
+        f"/api/v1/projects/{project.id}",
+        headers=headers,
+        json={"name": "Changed After Archive"},
+    )
+
+    assert response.status_code == 403
+    assert db_session.get(Project, project.id).name == "Archived Project"
+
+
+def test_cannot_add_member_to_archived_project(client, db_session):
+    admin = register_user(client, "archivedadd@example.com", "Archived Add Admin")
+    organization, admin_user = create_organization_membership(
+        db_session, "archivedadd@example.com", "admin"
+    )
+    project = create_project_record(
+        db_session, organization, admin_user, "Archived Add Project", "archived-add"
+    )
+
+    register_user(client, "archivedtarget@example.com", "Archived Target")
+    target_user = db_session.scalar(select(User).where(User.email == "archivedtarget@example.com"))
+    db_session.add(
+        OrganizationMembership(
+            organization_id=organization.id,
+            user_id=target_user.id,
+            role="employee",
+            status="active",
+        )
+    )
+    db_session.flush()
+
+    headers = auth_headers(admin)
+    archive_response = client.post(f"/api/v1/projects/{project.id}/archive", headers=headers)
+    assert archive_response.status_code == 200
+
+    response = client.post(
+        f"/api/v1/projects/{project.id}/members",
+        headers=headers,
+        json={"user_id": str(target_user.id), "role": "member"},
+    )
+
+    assert response.status_code == 403
+    assignment = db_session.scalar(
+        select(ProjectMember).where(
+            ProjectMember.project_id == project.id,
+            ProjectMember.user_id == target_user.id,
+        )
+    )
+    assert assignment is None
+
+
+def test_cannot_remove_member_from_archived_project(client, db_session):
+    admin = register_user(client, "archivedremove@example.com", "Archived Remove Admin")
+    organization, admin_user = create_organization_membership(
+        db_session, "archivedremove@example.com", "admin"
+    )
+
+    register_user(client, "archivedremoveuser@example.com", "Archived Remove User")
+    target_user = db_session.scalar(
+        select(User).where(User.email == "archivedremoveuser@example.com")
+    )
+    db_session.add(
+        OrganizationMembership(
+            organization_id=organization.id,
+            user_id=target_user.id,
+            role="employee",
+            status="active",
+        )
+    )
+    db_session.flush()
+
+    project = create_project_record(
+        db_session, organization, admin_user, "Archived Remove Project", "archived-remove"
+    )
+    assign_project_member(db_session, organization, project, target_user)
+
+    headers = auth_headers(admin)
+    archive_response = client.post(f"/api/v1/projects/{project.id}/archive", headers=headers)
+    assert archive_response.status_code == 200
+
+    response = client.delete(
+        f"/api/v1/projects/{project.id}/members/{target_user.id}",
+        headers=headers,
+    )
+
+    assert response.status_code == 403
+    assignment = db_session.scalar(
+        select(ProjectMember).where(
+            ProjectMember.project_id == project.id,
+            ProjectMember.user_id == target_user.id,
+        )
+    )
+    assert assignment is not None
+
+
+def test_admin_cannot_remove_project_member_with_assigned_tasks(client, db_session):
+    admin = register_user(client, "protectedremoveadmin@example.com", "Protected Remove Admin")
+    organization, admin_db_user = create_organization_membership(
+        db_session, "protectedremoveadmin@example.com", "admin"
+    )
+
+    register_user(client, "protectedremoveemployee@example.com", "Protected Remove Employee")
+    employee_user = db_session.scalar(
+        select(User).where(User.email == "protectedremoveemployee@example.com")
+    )
+
+    db_session.add(
+        OrganizationMembership(
+            organization_id=organization.id,
+            user_id=employee_user.id,
+            role="employee",
+            status="active",
+        )
+    )
+    db_session.flush()
+
+    project = create_project_record(
+        db_session,
+        organization,
+        admin_db_user,
+        "Protected Removal Project",
+        "protected-removal-project",
+    )
+    assign_project_member(db_session, organization, project, employee_user)
+
+    task_response = client.post(
+        f"/api/v1/projects/{project.id}/tasks",
+        headers=auth_headers(admin),
+        json={
+            "title": "Task assigned to protected member",
+            "assigned_to": str(employee_user.id),
+        },
+    )
+    assert task_response.status_code == 201
+
+    response = client.delete(
+        f"/api/v1/projects/{project.id}/members/{employee_user.id}",
+        headers=auth_headers(admin),
+    )
+
+    assert response.status_code == 409
+
+    assignment = db_session.scalar(
+        select(ProjectMember).where(
+            ProjectMember.project_id == project.id,
+            ProjectMember.user_id == employee_user.id,
+        )
+    )
+    assert assignment is not None
+
+
+def test_cannot_replace_project_manager_with_assigned_tasks(client, db_session):
+    admin = register_user(client, "managerprotectionadmin@example.com", "Manager Protection Admin")
+    organization, admin_db_user = create_organization_membership(
+        db_session, "managerprotectionadmin@example.com", "admin"
+    )
+
+    register_user(client, "protectedoldmanager@example.com", "Protected Old Manager")
+    register_user(client, "protectednewmanager@example.com", "Protected New Manager")
+
+    old_manager = db_session.scalar(
+        select(User).where(User.email == "protectedoldmanager@example.com")
+    )
+    new_manager = db_session.scalar(
+        select(User).where(User.email == "protectednewmanager@example.com")
+    )
+
+    for user in (old_manager, new_manager):
+        db_session.add(
+            OrganizationMembership(
+                organization_id=organization.id,
+                user_id=user.id,
+                role="employee",
+                status="active",
+            )
+        )
+    db_session.flush()
+
+    project = create_project_record(
+        db_session,
+        organization,
+        admin_db_user,
+        "Protected Manager Project",
+        "protected-manager-project",
+    )
+
+    first_response = client.post(
+        f"/api/v1/projects/{project.id}/members",
+        headers=auth_headers(admin),
+        json={"user_id": str(old_manager.id), "role": "manager"},
+    )
+    assert first_response.status_code == 201
+
+    task_response = client.post(
+        f"/api/v1/projects/{project.id}/tasks",
+        headers=auth_headers(admin),
+        json={
+            "title": "Task assigned to current manager",
+            "assigned_to": str(old_manager.id),
+        },
+    )
+    assert task_response.status_code == 201
+
+    replacement_response = client.post(
+        f"/api/v1/projects/{project.id}/members",
+        headers=auth_headers(admin),
+        json={"user_id": str(new_manager.id), "role": "manager"},
+    )
+
+    assert replacement_response.status_code == 409
+
+    old_assignment = db_session.scalar(
+        select(ProjectMember).where(
+            ProjectMember.project_id == project.id,
+            ProjectMember.user_id == old_manager.id,
+        )
+    )
+    new_assignment = db_session.scalar(
+        select(ProjectMember).where(
+            ProjectMember.project_id == project.id,
+            ProjectMember.user_id == new_manager.id,
+        )
+    )
+
+    assert old_assignment is not None
+    assert old_assignment.role == "manager"
+    assert new_assignment is None

@@ -322,7 +322,11 @@ function ProjectsPage() {
         ) : (
           <div className="projects-grid">
             {filteredProjects.map((project) => (
-              <article className="projects-card" key={project.id}>
+              <Link
+                className="projects-card projects-card-link"
+                key={project.id}
+                to={`/projects/${project.id}`}
+              >
                 <div className="projects-card-top">
                   <div className="projects-card-mark">{project.name.charAt(0).toUpperCase()}</div>
                   <span className={`projects-status ${project.status}`}>
@@ -346,7 +350,7 @@ function ProjectsPage() {
                     }).format(new Date(project.created_at))}
                   </span>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
         )}

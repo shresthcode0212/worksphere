@@ -381,3 +381,8 @@
     padding: 18px;
   }
 }
+.projects-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}

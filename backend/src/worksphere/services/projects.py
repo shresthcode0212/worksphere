@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from worksphere.models.organization_membership import OrganizationMembership
 from worksphere.models.project import Project
 from worksphere.models.project_member import ProjectMember
+from worksphere.models.task import Task
 from worksphere.models.user import User
 from worksphere.schemas.project import (
     ProjectCreate,
@@ -144,6 +145,9 @@ def update_project(
     if project is None:
         return None
 
+    if project.status == "archived":
+        raise PermissionError("Archived projects are read-only.")
+
     update_data = data.model_dump(exclude_unset=True)
 
     if "slug" in update_data:
@@ -238,6 +242,9 @@ def add_project_member(
     if project is None:
         return None
 
+    if project.status == "archived":
+        raise PermissionError("Archived projects are read-only.")
+
     target_membership = db.scalar(
         select(OrganizationMembership).where(
             OrganizationMembership.organization_id == membership.organization_id,
@@ -257,6 +264,9 @@ def add_project_member(
         )
     )
 
+    if data.role == "member" and existing_member is not None:
+        raise ValueError("This user is already a project member.")
+
     try:
         if data.role == "manager":
             current_manager = db.scalar(
@@ -268,28 +278,51 @@ def add_project_member(
             )
 
             if current_manager is not None and current_manager.user_id == data.user_id:
-                return current_manager
+                return _project_member_response(db, current_manager)
 
             if current_manager is not None:
+                assigned_task = db.scalar(
+                    select(Task.id)
+                    .where(
+                        Task.organization_id == membership.organization_id,
+                        Task.project_id == project_id,
+                        Task.assigned_to == current_manager.user_id,
+                    )
+                    .limit(1)
+                )
+
+                if assigned_task is not None:
+                    raise ValueError(
+                        "Cannot replace a project manager who has assigned tasks. "
+                        "Reassign or unassign their tasks first."
+                    )
+
                 db.delete(current_manager)
                 db.flush()
 
             if existing_member is not None:
-                db.delete(existing_member)
-                db.flush()
+                existing_member.role = "manager"
+                project_member = existing_member
+            else:
+                project_member = ProjectMember(
+                    organization_id=membership.organization_id,
+                    project_id=project_id,
+                    user_id=data.user_id,
+                    role="manager",
+                    added_by=membership.user_id,
+                )
+                db.add(project_member)
 
-        elif existing_member is not None:
-            raise ValueError("This user is already a project member.")
+        else:
+            project_member = ProjectMember(
+                organization_id=membership.organization_id,
+                project_id=project_id,
+                user_id=data.user_id,
+                role="member",
+                added_by=membership.user_id,
+            )
+            db.add(project_member)
 
-        project_member = ProjectMember(
-            organization_id=membership.organization_id,
-            project_id=project_id,
-            user_id=data.user_id,
-            role=data.role,
-            added_by=membership.user_id,
-        )
-
-        db.add(project_member)
         db.commit()
         db.refresh(project_member)
 
@@ -298,6 +331,7 @@ def add_project_member(
     except IntegrityError:
         db.rollback()
         raise ValueError("The project membership could not be created. Please try again.") from None
+
 
 def _project_member_response(
     db: Session,
@@ -348,9 +382,7 @@ def list_project_members(
         )
 
         if assigned is None:
-            raise PermissionError(
-                "You must be assigned to this project to view its members."
-            )
+            raise PermissionError("You must be assigned to this project to view its members.")
 
     rows = db.execute(
         select(ProjectMember, User.full_name, User.email)
@@ -401,6 +433,9 @@ def remove_project_member(
     if project is None:
         return None
 
+    if project.status == "archived":
+        raise PermissionError("Archived projects are read-only.")
+
     project_member = db.scalar(
         select(ProjectMember).where(
             ProjectMember.organization_id == membership.organization_id,
@@ -411,6 +446,22 @@ def remove_project_member(
 
     if project_member is None:
         return False
+
+    assigned_task = db.scalar(
+        select(Task.id)
+        .where(
+            Task.organization_id == membership.organization_id,
+            Task.project_id == project_id,
+            Task.assigned_to == user_id,
+        )
+        .limit(1)
+    )
+
+    if assigned_task is not None:
+        raise ValueError(
+            "Cannot remove a project member who has assigned tasks. "
+            "Reassign or unassign their tasks first."
+        )
 
     db.delete(project_member)
     db.commit()

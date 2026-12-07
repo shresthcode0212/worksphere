@@ -1,4 +1,3 @@
-
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router';
@@ -8,12 +7,7 @@ import RegisterPage from './RegisterPage';
 import { AuthProvider } from './AuthContext';
 import { useAuth } from './useAuth';
 
-const {
-  loginMock,
-  registerMock,
-  logoutMock,
-  refreshTokensMock,
-} = vi.hoisted(() => ({
+const { loginMock, registerMock, logoutMock, refreshTokensMock } = vi.hoisted(() => ({
   loginMock: vi.fn(),
   registerMock: vi.fn(),
   logoutMock: vi.fn(),
@@ -49,7 +43,7 @@ function renderAuthPage(initialRoute) {
           <Route path="/dashboard" element={<h1>Dashboard</h1>} />
         </Routes>
       </MemoryRouter>
-    </AuthProvider>,
+    </AuthProvider>
   );
 }
 
@@ -58,19 +52,13 @@ function AuthStateProbe() {
 
   return (
     <div>
-      <p data-testid="auth-status">
-        {isAuthenticated ? 'Authenticated' : 'Not authenticated'}
-      </p>
+      <p data-testid="auth-status">{isAuthenticated ? 'Authenticated' : 'Not authenticated'}</p>
 
       <p data-testid="auth-user">{user?.email || 'No user'}</p>
 
       <p data-testid="auth-token">{accessToken || 'No token'}</p>
 
-      <button
-        onClick={() =>
-          login({ email: 'test@example.com', password: 'password' })
-        }
-      >
+      <button onClick={() => login({ email: 'test@example.com', password: 'password' })}>
         Test login
       </button>
 
@@ -83,25 +71,19 @@ describe('Authentication pages', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    refreshTokensMock.mockRejectedValue(
-      new Error('No active session'),
-    );
+    refreshTokensMock.mockRejectedValue(new Error('No active session'));
   });
 
   describe('Login page', () => {
     it('renders the login form', () => {
       renderAuthPage('/login');
 
-      expect(
-        screen.getByRole('heading', { name: 'Welcome back' }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
 
       expect(screen.getByLabelText('Email address')).toBeRequired();
       expect(screen.getByLabelText('Password')).toBeRequired();
 
-      expect(
-        screen.getByRole('button', { name: 'Sign in' }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
     });
 
     it('logs in successfully and navigates to dashboard', async () => {
@@ -126,15 +108,11 @@ describe('Authentication pages', () => {
         });
       });
 
-      expect(
-        await screen.findByRole('heading', { name: 'Dashboard' }),
-      ).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
     });
 
     it('displays an error when login fails', async () => {
-      loginMock.mockRejectedValue(
-        new Error('Invalid email or password.'),
-      );
+      loginMock.mockRejectedValue(new Error('Invalid email or password.'));
 
       renderAuthPage('/login');
 
@@ -148,9 +126,7 @@ describe('Authentication pages', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(
-        'Invalid email or password.',
-      );
+      expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password.');
     });
   });
 
@@ -158,9 +134,7 @@ describe('Authentication pages', () => {
     it('renders the registration form', () => {
       renderAuthPage('/register');
 
-      expect(
-        screen.getByRole('heading', { name: 'Create your account' }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Create your account' })).toBeInTheDocument();
 
       expect(screen.getByLabelText('Full name')).toBeRequired();
       expect(screen.getByLabelText('Email address')).toBeRequired();
@@ -187,13 +161,9 @@ describe('Authentication pages', () => {
         target: { value: 'different12345' },
       });
 
-      fireEvent.click(
-        screen.getByRole('button', { name: 'Create account' }),
-      );
+      fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(
-        'Passwords do not match.',
-      );
+      expect(await screen.findByRole('alert')).toHaveTextContent('Passwords do not match.');
 
       expect(registerMock).not.toHaveBeenCalled();
     });
@@ -219,9 +189,7 @@ describe('Authentication pages', () => {
         target: { value: 'password12345' },
       });
 
-      fireEvent.click(
-        screen.getByRole('button', { name: 'Create account' }),
-      );
+      fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
       await waitFor(() => {
         expect(registerMock).toHaveBeenCalledWith({
@@ -231,15 +199,11 @@ describe('Authentication pages', () => {
         });
       });
 
-      expect(
-        await screen.findByRole('heading', { name: 'Dashboard' }),
-      ).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
     });
 
     it('displays an error when registration fails', async () => {
-      registerMock.mockRejectedValue(
-        new Error('Email already registered.'),
-      );
+      registerMock.mockRejectedValue(new Error('Email already registered.'));
 
       renderAuthPage('/register');
 
@@ -259,13 +223,9 @@ describe('Authentication pages', () => {
         target: { value: 'password12345' },
       });
 
-      fireEvent.click(
-        screen.getByRole('button', { name: 'Create account' }),
-      );
+      fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(
-        'Email already registered.',
-      );
+      expect(await screen.findByRole('alert')).toHaveTextContent('Email already registered.');
     });
   });
 
@@ -276,20 +236,14 @@ describe('Authentication pages', () => {
       render(
         <AuthProvider>
           <AuthStateProbe />
-        </AuthProvider>,
+        </AuthProvider>
       );
 
-      expect(await screen.findByTestId('auth-status')).toHaveTextContent(
-        'Authenticated',
-      );
+      expect(await screen.findByTestId('auth-status')).toHaveTextContent('Authenticated');
 
-      expect(screen.getByTestId('auth-user')).toHaveTextContent(
-        'test@example.com',
-      );
+      expect(screen.getByTestId('auth-user')).toHaveTextContent('test@example.com');
 
-      expect(screen.getByTestId('auth-token')).toHaveTextContent(
-        'test-access-token',
-      );
+      expect(screen.getByTestId('auth-token')).toHaveTextContent('test-access-token');
     });
 
     it('updates authentication state on login and clears it on logout', async () => {
@@ -299,31 +253,23 @@ describe('Authentication pages', () => {
       render(
         <AuthProvider>
           <AuthStateProbe />
-        </AuthProvider>,
+        </AuthProvider>
       );
 
-      expect(await screen.findByTestId('auth-status')).toHaveTextContent(
-        'Not authenticated',
-      );
+      expect(await screen.findByTestId('auth-status')).toHaveTextContent('Not authenticated');
 
       fireEvent.click(screen.getByRole('button', { name: 'Test login' }));
 
       await waitFor(() => {
-        expect(screen.getByTestId('auth-status')).toHaveTextContent(
-          'Authenticated',
-        );
+        expect(screen.getByTestId('auth-status')).toHaveTextContent('Authenticated');
       });
 
-      expect(screen.getByTestId('auth-user')).toHaveTextContent(
-        'test@example.com',
-      );
+      expect(screen.getByTestId('auth-user')).toHaveTextContent('test@example.com');
 
       fireEvent.click(screen.getByRole('button', { name: 'Test logout' }));
 
       await waitFor(() => {
-        expect(screen.getByTestId('auth-status')).toHaveTextContent(
-          'Not authenticated',
-        );
+        expect(screen.getByTestId('auth-status')).toHaveTextContent('Not authenticated');
       });
 
       expect(screen.getByTestId('auth-user')).toHaveTextContent('No user');

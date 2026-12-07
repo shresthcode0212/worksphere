@@ -23,3 +23,32 @@ export function createProject({ name, slug, description }, accessToken) {
     },
   });
 }
+
+export function getProject(projectId, accessToken) {
+  return apiRequest(`/projects/${projectId}`, {
+    token: accessToken,
+  });
+}
+
+export function getProjectMembers(projectId, accessToken) {
+  return apiRequest(`/projects/${projectId}/members`, {
+    token: accessToken,
+  });
+}
+
+export function getOrganizationMembers(accessToken) {
+  return apiRequest('/organizations/members', {
+    token: accessToken,
+  });
+}
+
+export function assignProjectManager(projectId, userId, accessToken) {
+  return apiRequest(`/projects/${projectId}/members`, {
+    method: 'POST',
+    token: accessToken,
+    body: {
+      user_id: userId,
+      role: 'manager',
+    },
+  });
+}

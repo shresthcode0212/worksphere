@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from worksphere.db.dependencies import get_db
+from worksphere.models.organization import Organization
 from worksphere.models.organization_membership import OrganizationMembership
 from worksphere.models.user import User
 from worksphere.security.tokens import decode_access_token
@@ -50,9 +51,15 @@ def get_active_organization_membership(
     """Return the authenticated user's active organization membership."""
 
     membership = db.scalar(
-        select(OrganizationMembership).where(
+        select(OrganizationMembership)
+        .join(
+            Organization,
+            Organization.id == OrganizationMembership.organization_id,
+        )
+        .where(
             OrganizationMembership.user_id == current_user.id,
             OrganizationMembership.status == "active",
+            Organization.is_active.is_(True),
         )
     )
 

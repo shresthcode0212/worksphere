@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from './useAuth';
@@ -47,9 +46,7 @@ function RegisterPage() {
         <div className="login-brand">WorkSphere</div>
 
         <h1>Create your account</h1>
-        <p className="login-description">
-          Get started with your workspace today.
-        </p>
+        <p className="login-description">Get started with your workspace today.</p>
 
         <form className="login-form" onSubmit={handleSubmit}>
           <div className="login-field">
@@ -120,11 +117,7 @@ function RegisterPage() {
             </p>
           )}
 
-          <button
-            className="login-button"
-            type="submit"
-            disabled={isSubmitting}
-          >
+          <button className="login-button" type="submit" disabled={isSubmitting}>
             {isSubmitting ? 'Creating account...' : 'Create account'}
           </button>
         </form>

@@ -1,4 +1,3 @@
-
 import { apiRequest } from '../lib/api';
 
 export function register({ full_name, email, password }) {

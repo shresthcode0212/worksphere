@@ -1,16 +1,10 @@
-
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AppRouter from './AppRouter';
 import { AuthProvider } from '../features/auth/AuthContext';
 
-const {
-  loginMock,
-  registerMock,
-  logoutMock,
-  refreshTokensMock,
-} = vi.hoisted(() => ({
+const { loginMock, registerMock, logoutMock, refreshTokensMock } = vi.hoisted(() => ({
   loginMock: vi.fn(),
   registerMock: vi.fn(),
   logoutMock: vi.fn(),
@@ -40,7 +34,7 @@ function renderApp(initialPath) {
   return render(
     <AuthProvider>
       <AppRouter />
-    </AuthProvider>,
+    </AuthProvider>
   );
 }
 
@@ -48,9 +42,7 @@ describe('AppRouter authentication', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    refreshTokensMock.mockRejectedValue(
-      new Error('No active session'),
-    );
+    refreshTokensMock.mockRejectedValue(new Error('No active session'));
   });
 
   it('redirects unauthenticated users to login', async () => {
@@ -59,7 +51,7 @@ describe('AppRouter authentication', () => {
     expect(
       await screen.findByRole('heading', {
         name: 'Welcome back',
-      }),
+      })
     ).toBeInTheDocument();
   });
 
@@ -80,14 +72,12 @@ describe('AppRouter authentication', () => {
       target: { value: 'TestPassword123!' },
     });
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Sign in' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
     expect(
       await screen.findByRole('heading', {
         name: 'Projects',
-      }),
+      })
     ).toBeInTheDocument();
 
     expect(loginMock).toHaveBeenCalledWith({
@@ -104,7 +94,7 @@ describe('AppRouter authentication', () => {
     expect(
       await screen.findByRole('heading', {
         name: 'Dashboard',
-      }),
+      })
     ).toBeInTheDocument();
   });
 });
