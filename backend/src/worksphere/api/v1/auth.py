@@ -35,7 +35,7 @@ def set_refresh_cookie(response: Response, tokens: TokenResponse) -> None:
         path=COOKIE_PATH,
         secure=settings.refresh_cookie_secure,
         httponly=True,
-        samesite="lax",
+        samesite=settings.refresh_cookie_samesite,
     )
 
 
@@ -142,7 +142,7 @@ def logout(
         path=COOKIE_PATH,
         secure=settings.refresh_cookie_secure,
         httponly=True,
-        samesite="lax",
+        samesite=settings.refresh_cookie_samesite,
     )
 
     return {"message": "Logout successful."}
