@@ -12,6 +12,7 @@ dependencies = [
     "pydantic-settings",
     "PyJWT[crypto]",
     "pwdlib[argon2]",
+    "email-validator",
 ]
 
 [project.optional-dependencies]
