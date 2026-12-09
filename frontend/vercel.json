@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://worksphere-api-61k7.onrender.com/api/$1"
+    }
+  ]
+}
