@@ -4,6 +4,7 @@ import { useAuth } from '../auth/useAuth';
 import { createProject, getMyOrganizationMembership, getProjects } from '../../services/projects';
 import '../dashboard/DashboardPage.css';
 import './ProjectsPage.css';
+import DashboardNavigation from '../dashboard/DashboardNavigation';
 
 function makeSlug(value) {
   return value
@@ -14,7 +15,7 @@ function makeSlug(value) {
 }
 
 function ProjectsPage() {
-  const { user, accessToken, logout } = useAuth();
+  const { accessToken } = useAuth();
 
   const [projects, setProjects] = useState([]);
   const [role, setRole] = useState(null);
@@ -128,48 +129,12 @@ function ProjectsPage() {
 
   return (
     <div className="dashboard-layout">
-      <aside className="dashboard-sidebar">
-        <Link className="dashboard-brand" to="/dashboard">
-          Work<span>Sphere</span>
-        </Link>
-
-        <p className="sidebar-label">WORKSPACE</p>
-
-        <nav className="dashboard-nav" aria-label="Main navigation">
-          <Link className="nav-link" to="/dashboard">
-            <span>▦</span> Overview
-          </Link>
-          <Link className="nav-link active" to="/projects">
-            <span>▤</span> Projects
-          </Link>
-          <Link className="nav-link" to="/tasks">
-            <span>✓</span> Tasks
-          </Link>
-          <Link className="nav-link" to="/settings">
-            <span>⚙</span> Settings
-          </Link>
-
-          {user?.is_platform_admin && (
-            <>
-              <p className="sidebar-label sidebar-label-spaced">ADMINISTRATION</p>
-              <Link className="nav-link" to="/organizations/new">
-                <span>＋</span> Create organization
-              </Link>
-            </>
-          )}
-        </nav>
-
-        <div className="sidebar-user">
-          <div className="user-avatar">{user?.full_name?.charAt(0)?.toUpperCase() || 'U'}</div>
-          <div className="user-details">
-            <strong>{user?.full_name}</strong>
-            <span>{role || 'Workspace Member'}</span>
-          </div>
-          <button className="logout-button" onClick={logout} aria-label="Log out" title="Log out">
-            ↗
-          </button>
-        </div>
-      </aside>
+      <DashboardNavigation
+        activePage="projects"
+        showMembers={false}
+        showAllOrganizations={false}
+        roleLabel={role || 'Workspace Member'}
+      />
 
       <main className="dashboard-main projects-main">
         <header className="projects-header">

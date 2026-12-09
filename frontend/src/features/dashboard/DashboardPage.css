@@ -1351,3 +1351,137 @@
     font-size: 10px;
   }
 }
+/* =========================================
+   RESPONSIVE HAMBURGER NAVIGATION
+========================================= */
+
+.dashboard-nav-top {
+  display: contents;
+}
+
+.mobile-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  width: 42px;
+  height: 42px;
+  padding: 9px;
+  border: 1px solid #41463d;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mobile-menu-toggle span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: #c5f467;
+}
+
+.mobile-nav-backdrop {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .dashboard-sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 1001;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 72px;
+    padding: 12px 18px;
+    gap: 12px;
+  }
+
+  .dashboard-nav-top {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  .dashboard-brand {
+    font-size: 24px;
+  }
+
+  .mobile-menu-toggle {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .dashboard-sidebar .dashboard-nav {
+    display: none;
+    position: fixed;
+    top: 72px;
+    right: 0;
+    bottom: 0;
+    z-index: 1002;
+    width: min(82vw, 320px);
+    height: calc(100dvh - 72px);
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 24px 18px;
+    overflow-y: auto;
+    background: #171a17;
+    border-left: 1px solid #303830;
+    box-shadow: -12px 0 30px rgb(0 0 0 / 20%);
+  }
+
+  .dashboard-sidebar.mobile-menu-open .dashboard-nav {
+    display: flex;
+  }
+
+  .dashboard-sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 9px;
+    font-size: 14px;
+  }
+
+  .dashboard-sidebar .sidebar-label {
+    display: block;
+    margin: 18px 12px 5px;
+    color: #858b80;
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  .dashboard-sidebar .sidebar-user {
+    display: none;
+  }
+
+  .mobile-nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 72px 0 0;
+    z-index: 1000;
+    width: 100%;
+    height: calc(100dvh - 72px);
+    border: 0;
+    background: rgb(0 0 0 / 48%);
+  }
+}
+
+@media (max-width: 420px) {
+  .dashboard-sidebar {
+    padding: 10px 15px;
+  }
+
+  .dashboard-brand {
+    font-size: 22px;
+  }
+}

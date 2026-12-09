@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import DashboardNavigation from '../dashboard/DashboardNavigation';
 import { useAuth } from '../auth/useAuth';
 import '../dashboard/DashboardPage.css';
 import './SettingsPage.css';
@@ -11,54 +11,7 @@ function SettingsPage() {
 
   return (
     <div className="dashboard-layout">
-      <aside className="dashboard-sidebar">
-        <Link className="dashboard-brand" to="/dashboard">
-          Work<span>Sphere</span>
-        </Link>
-
-        <p className="sidebar-label">WORKSPACE</p>
-
-        <nav className="dashboard-nav" aria-label="Main navigation">
-          <Link className="nav-link" to="/dashboard">
-            <span>▦</span> Overview
-          </Link>
-          <Link className="nav-link" to="/organization/members">
-            <span>♙</span> Members
-          </Link>
-          <Link className="nav-link" to="/projects">
-            <span>▤</span> Projects
-          </Link>
-          <Link className="nav-link" to="/tasks">
-            <span>✓</span> Tasks
-          </Link>
-          <Link className="nav-link active" to="/settings">
-            <span>⚙</span> Settings
-          </Link>
-
-          {user?.is_platform_admin && (
-            <>
-              <p className="sidebar-label sidebar-label-spaced">ADMINISTRATION</p>
-              <Link className="nav-link" to="/organizations">
-                <span>▦</span> All organizations
-              </Link>
-              <Link className="nav-link" to="/organizations/new">
-                <span>＋</span> Create organization
-              </Link>
-            </>
-          )}
-        </nav>
-
-        <div className="sidebar-user">
-          <div className="user-avatar">{user?.full_name?.charAt(0)?.toUpperCase() || 'U'}</div>
-          <div className="user-details">
-            <strong>{user?.full_name}</strong>
-            <span>{accountRole}</span>
-          </div>
-          <button className="logout-button" onClick={logout} aria-label="Log out" title="Log out">
-            ↗
-          </button>
-        </div>
-      </aside>
+      <DashboardNavigation activePage="settings" showAllOrganizations roleLabel={accountRole} />
 
       <main className="dashboard-main settings-main">
         <header className="settings-header">

@@ -3,9 +3,10 @@ import { Link } from 'react-router';
 import { useAuth } from '../auth/useAuth';
 import { getDashboardData } from '../../services/dashboard';
 import './DashboardPage.css';
+import DashboardNavigation from './DashboardNavigation';
 
 function DashboardPage() {
-  const { user, accessToken, logout } = useAuth();
+  const { user, accessToken } = useAuth();
 
   const [data, setData] = useState({
     projects: [],
@@ -73,63 +74,11 @@ function DashboardPage() {
 
   return (
     <div className="dashboard-layout">
-      <aside className="dashboard-sidebar">
-        <Link className="dashboard-brand" to="/dashboard">
-          Work<span>Sphere</span>
-        </Link>
-
-        <nav className="dashboard-nav" aria-label="Main navigation">
-          <Link className="nav-link active" to="/dashboard">
-            <span>▦</span> Overview
-          </Link>
-
-          {!hasNoOrganization && (
-            <>
-              <Link className="nav-link" to="/organization/members">
-                <span>♙</span> Members
-              </Link>
-
-              <Link className="nav-link" to="/projects">
-                <span>▤</span> Projects
-              </Link>
-
-              <Link className="nav-link" to="/tasks">
-                <span>✓</span> Tasks
-              </Link>
-            </>
-          )}
-
-          <Link className="nav-link" to="/settings">
-            <span>⚙</span> Settings
-          </Link>
-
-          {user?.is_platform_admin && (
-            <>
-              <Link className="nav-link" to="/organizations">
-                <span>▦</span> All organizations
-              </Link>
-
-              <Link className="nav-link" to="/organizations/new">
-                <span>＋</span> Create organization
-              </Link>
-            </>
-          )}
-        </nav>
-
-        <div className="sidebar-user">
-          <div className="user-avatar">{user?.full_name?.charAt(0)?.toUpperCase() || 'U'}</div>
-
-          <div className="user-details">
-            <strong>{user?.full_name}</strong>
-            <span>{user?.is_platform_admin ? 'Platform Admin' : 'Workspace Member'}</span>
-          </div>
-
-          <button className="logout-button" onClick={logout} aria-label="Log out" title="Log out">
-            ↗
-          </button>
-        </div>
-      </aside>
-
+      <DashboardNavigation
+        activePage="dashboard"
+        showWorkspaceLinks={!hasNoOrganization}
+        showAllOrganizations
+      />
       <main className="dashboard-main">
         <header className="dashboard-header">
           <div>

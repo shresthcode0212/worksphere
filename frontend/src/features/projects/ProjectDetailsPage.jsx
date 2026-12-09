@@ -11,10 +11,11 @@ import {
 import { createTask, getProjectTasks, updateTask } from '../../services/tasks';
 import '../dashboard/DashboardPage.css';
 import './ProjectDetailsPage.css';
+import DashboardNavigation from '../dashboard/DashboardNavigation';
 
 function ProjectDetailsPage() {
   const { projectId } = useParams();
-  const { user, accessToken, logout } = useAuth();
+  const { user, accessToken } = useAuth();
 
   const [project, setProject] = useState(null);
   const [projectMembers, setProjectMembers] = useState([]);
@@ -223,40 +224,6 @@ function ProjectDetailsPage() {
 
   return (
     <div className="dashboard-layout">
-      <aside className="dashboard-sidebar">
-        <Link className="dashboard-brand" to="/dashboard">
-          Work<span>Sphere</span>
-        </Link>
-
-        <p className="sidebar-label">WORKSPACE</p>
-
-        <nav className="dashboard-nav" aria-label="Main navigation">
-          <Link className="nav-link" to="/dashboard">
-            <span>▦</span> Overview
-          </Link>
-          <Link className="nav-link active" to="/projects">
-            <span>▤</span> Projects
-          </Link>
-          <Link className="nav-link" to="/tasks">
-            <span>✓</span> Tasks
-          </Link>
-          <Link className="nav-link" to="/settings">
-            <span>⚙</span> Settings
-          </Link>
-        </nav>
-
-        <div className="sidebar-user">
-          <div className="user-avatar">{user?.full_name?.charAt(0)?.toUpperCase() || 'U'}</div>
-          <div className="user-details">
-            <strong>{user?.full_name}</strong>
-            <span>{role || 'Workspace Member'}</span>
-          </div>
-          <button className="logout-button" onClick={logout} aria-label="Log out" title="Log out">
-            ↗
-          </button>
-        </div>
-      </aside>
-
       <main className="dashboard-main project-details-main">
         <Link className="project-back-link" to="/projects">
           ← Back to projects
@@ -296,6 +263,13 @@ function ProjectDetailsPage() {
 
           {currentManager ? (
             <div className="project-manager-current">
+              <DashboardNavigation
+                activePage="projects"
+                showMembers={false}
+                showAllOrganizations={false}
+                showCreateOrganization={false}
+                roleLabel={role || 'Workspace Member'}
+              />
               <div className="project-member-avatar">
                 {currentManager.full_name.charAt(0).toUpperCase()}
               </div>
