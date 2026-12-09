@@ -14,6 +14,7 @@ from worksphere.schemas.project import (
     ProjectMemberCreate,
     ProjectUpdate,
 )
+from worksphere.services.audit_logs import record_audit_log
 
 
 def create_project(
@@ -49,6 +50,18 @@ def create_project(
 
     try:
         db.add(project)
+
+        record_audit_log(
+            db,
+            membership,
+            action="project.created",
+            resource_type="project",
+            resource_id=project.id,
+            details={
+                "project_name": project.name,
+            },
+        )
+
         db.commit()
         db.refresh(project)
 
@@ -166,8 +179,22 @@ def update_project(
         setattr(project, field, value)
 
     try:
+        if update_data:
+            record_audit_log(
+                db,
+                membership,
+                action="project.updated",
+                resource_type="project",
+                resource_id=project.id,
+                details={
+                    "project_name": project.name,
+                    "changed_fields": list(update_data.keys()),
+                },
+            )
+
         db.commit()
         db.refresh(project)
+
         return project
 
     except IntegrityError:
@@ -212,6 +239,17 @@ def archive_project(
         return project
 
     project.status = "archived"
+
+    record_audit_log(
+        db,
+        membership,
+        action="project.archived",
+        resource_type="project",
+        resource_id=project.id,
+        details={
+            "project_name": project.name,
+        },
+    )
 
     db.commit()
     db.refresh(project)
@@ -313,6 +351,8 @@ def add_project_member(
                 )
                 db.add(project_member)
 
+            action = "project.manager_assigned"
+
         else:
             project_member = ProjectMember(
                 organization_id=membership.organization_id,
@@ -322,6 +362,21 @@ def add_project_member(
                 added_by=membership.user_id,
             )
             db.add(project_member)
+
+            action = "project.member_added"
+
+        record_audit_log(
+            db,
+            membership,
+            action=action,
+            resource_type="project",
+            resource_id=project.id,
+            details={
+                "project_name": project.name,
+                "target_user_id": str(data.user_id),
+                "target_role": data.role,
+            },
+        )
 
         db.commit()
         db.refresh(project_member)
@@ -462,6 +517,19 @@ def remove_project_member(
             "Cannot remove a project member who has assigned tasks. "
             "Reassign or unassign their tasks first."
         )
+
+    record_audit_log(
+        db,
+        membership,
+        action="project.member_removed",
+        resource_type="project",
+        resource_id=project.id,
+        details={
+            "project_name": project.name,
+            "target_user_id": str(user_id),
+            "target_role": project_member.role,
+        },
+    )
 
     db.delete(project_member)
     db.commit()

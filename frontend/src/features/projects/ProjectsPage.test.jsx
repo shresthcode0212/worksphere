@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AppRouter from '../../app/AppRouter';
 import { AuthProvider } from '../auth/AuthContext';
+import { ThemeProvider } from '../theme/ThemeContext';
 
 const { refreshTokensMock, getProjectsMock, getMyOrganizationMembershipMock, createProjectMock } =
   vi.hoisted(() => ({
@@ -62,9 +63,11 @@ function renderApp() {
   window.history.pushState({}, '', '/projects');
 
   return render(
-    <AuthProvider>
-      <AppRouter />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppRouter />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

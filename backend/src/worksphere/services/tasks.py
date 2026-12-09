@@ -10,6 +10,7 @@ from worksphere.models.project import Project
 from worksphere.models.project_member import ProjectMember
 from worksphere.models.task import Task
 from worksphere.schemas.task import TaskCreate, TaskUpdate
+from worksphere.services.audit_logs import record_audit_log
 
 
 def create_task(
@@ -76,6 +77,19 @@ def create_task(
 
     try:
         db.add(task)
+
+        record_audit_log(
+            db,
+            membership,
+            action="task.created",
+            resource_type="task",
+            resource_id=task.id,
+            details={
+                "task_title": task.title,
+                "project_name": project.name,
+            },
+        )
+
         db.commit()
         db.refresh(task)
         return task
@@ -209,6 +223,7 @@ def update_task(
         raise PermissionError("You can only update tasks assigned to you.")
 
     update_data = data.model_dump(exclude_unset=True)
+    previous_status = task.status
 
     if not is_privileged and set(update_data) != {"status"}:
         raise PermissionError("Employees can only update task status.")
@@ -236,6 +251,26 @@ def update_task(
         setattr(task, field, value)
 
     try:
+        action = (
+            "task.completed"
+            if previous_status != "completed" and task.status == "completed"
+            else "task.updated"
+        )
+
+        record_audit_log(
+            db,
+            membership,
+            action=action,
+            resource_type="task",
+            resource_id=task.id,
+            details={
+                "task_title": task.title,
+                "changed_fields": list(update_data.keys()),
+                "previous_status": previous_status,
+                "new_status": task.status,
+            },
+        )
+
         db.commit()
         db.refresh(task)
         return task
@@ -294,6 +329,18 @@ def delete_task(
             "Only organization administrators, organization managers, "
             "or project managers can delete tasks."
         )
+
+    record_audit_log(
+        db,
+        membership,
+        action="task.deleted",
+        resource_type="task",
+        resource_id=task.id,
+        details={
+            "task_title": task.title,
+            "project_name": project.name,
+        },
+    )
 
     db.delete(task)
     db.commit()

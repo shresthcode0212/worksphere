@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AppRouter from '../../app/AppRouter';
 import { AuthProvider } from '../auth/AuthContext';
+import { ThemeProvider } from '../theme/ThemeContext';
 
 const { refreshTokensMock, createOrganizationMock } = vi.hoisted(() => ({
   refreshTokensMock: vi.fn(),
@@ -46,9 +47,11 @@ function renderApp(initialPath = '/organizations/new') {
   window.history.pushState({}, '', initialPath);
 
   return render(
-    <AuthProvider>
-      <AppRouter />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppRouter />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 
@@ -82,7 +85,7 @@ describe('Organization creation page', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: 'Dashboard',
+        name: 'Good day, Test.',
       })
     ).toBeInTheDocument();
 

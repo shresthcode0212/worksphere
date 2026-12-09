@@ -5,6 +5,7 @@ import {
   addOrganizationMember,
   getCurrentOrganizationMembership,
   getOrganizationMembers,
+  searchEligibleOrganizationUsers,
 } from '../../services/organizations';
 import './OrganizationMembersPage.css';
 
@@ -19,6 +20,11 @@ function OrganizationMembersPage() {
   const [success, setSuccess] = useState('');
   const [email, setEmail] = useState('');
   const [role, setRole] = useState('employee');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,10 +69,49 @@ function OrganizationMembersPage() {
     };
   }, [accessToken]);
 
+  useEffect(() => {
+    if (membership?.role !== 'admin' || searchQuery.trim().length < 2 || selectedUser) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const timeoutId = setTimeout(async () => {
+      setIsSearching(true);
+
+      try {
+        const results = await searchEligibleOrganizationUsers(searchQuery.trim(), accessToken);
+
+        if (!cancelled) {
+          setSuggestions(results);
+        }
+      } catch {
+        if (!cancelled) {
+          setSuggestions([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsSearching(false);
+        }
+      }
+    }, 300);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeoutId);
+    };
+  }, [searchQuery, accessToken, membership, selectedUser]);
+
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
     setSuccess('');
+
+    if (!selectedUser) {
+      setError('Select a user from the search suggestions before adding a member.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -74,6 +119,10 @@ function OrganizationMembersPage() {
 
       setMembers((currentMembers) => [...currentMembers, newMember]);
       setEmail('');
+      setSearchQuery('');
+      setSuggestions([]);
+      setSelectedUser(null);
+      setIsDropdownOpen(false);
       setRole('employee');
       setSuccess(`${newMember.full_name} was added successfully.`);
     } catch (err) {
@@ -143,15 +192,55 @@ function OrganizationMembersPage() {
               </div>
 
               <form className="organization-members-form" onSubmit={handleSubmit}>
-                <label htmlFor="member-email">User email address</label>
-                <input
-                  id="member-email"
-                  type="email"
-                  placeholder="person@example.com"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  required
-                />
+                <label htmlFor="member-email">Search existing users</label>
+
+                <div className="organization-member-search">
+                  <input
+                    id="member-email"
+                    type="text"
+                    placeholder="Search by name or email..."
+                    value={searchQuery}
+                    autoComplete="off"
+                    required
+                    onFocus={() => setIsDropdownOpen(true)}
+                    onChange={(event) => {
+                      setSearchQuery(event.target.value);
+                      setEmail('');
+                      setSelectedUser(null);
+                      setIsDropdownOpen(true);
+                    }}
+                  />
+
+                  {isDropdownOpen && searchQuery.trim().length >= 2 && !selectedUser && (
+                    <div className="organization-member-dropdown">
+                      {isSearching ? (
+                        <p className="organization-member-dropdown-message">Searching users...</p>
+                      ) : suggestions.length > 0 ? (
+                        suggestions.map((user) => (
+                          <button
+                            key={user.user_id}
+                            type="button"
+                            className="organization-member-option"
+                            onClick={() => {
+                              setSelectedUser(user);
+                              setEmail(user.email);
+                              setSearchQuery(user.email);
+                              setSuggestions([]);
+                              setIsDropdownOpen(false);
+                            }}
+                          >
+                            <strong>{user.full_name}</strong>
+                            <span>{user.email}</span>
+                          </button>
+                        ))
+                      ) : (
+                        <p className="organization-member-dropdown-message">
+                          No eligible users found.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
 
                 <label htmlFor="member-role">Organization role</label>
                 <select

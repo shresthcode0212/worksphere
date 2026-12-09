@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -108,6 +108,169 @@ def list_organizations(
             )
         ).all()
     )
+
+
+def search_eligible_organization_users(
+    db: Session,
+    membership: OrganizationMembership,
+    query: str,
+) -> list[dict]:
+    """Search active users eligible to join the current organization."""
+
+    if membership.role != "admin":
+        raise PermissionError("Only organization administrators can search users.")
+
+    search_term = query.strip()
+
+    if len(search_term) < 2:
+        return []
+
+    search_pattern = f"%{search_term}%"
+
+    users = db.execute(
+        select(
+            User.id.label("user_id"),
+            User.full_name,
+            User.email,
+        )
+        .where(
+            User.is_active.is_(True),
+            or_(
+                func.lower(User.full_name).like(search_pattern.lower()),
+                func.lower(User.email).like(search_pattern.lower()),
+            ),
+            ~select(OrganizationMembership.id)
+            .where(
+                OrganizationMembership.user_id == User.id,
+                OrganizationMembership.status == "active",
+            )
+            .exists(),
+        )
+        .order_by(User.full_name)
+        .limit(10)
+    ).all()
+
+    return [dict(user._mapping) for user in users]
+
+
+def search_users_for_platform_assignment(
+    db: Session,
+    organization_id,
+    platform_admin: User,
+    query: str,
+) -> list[dict]:
+    """Search users eligible for platform-admin organization assignment."""
+
+    if not platform_admin.is_platform_admin:
+        raise PermissionError("Only platform administrators can search users.")
+
+    organization = db.get(Organization, organization_id)
+
+    if organization is None or not organization.is_active:
+        raise LookupError("An active organization was not found.")
+
+    search_term = query.strip()
+
+    if len(search_term) < 2:
+        return []
+
+    search_pattern = f"%{search_term.lower()}%"
+
+    users = db.execute(
+        select(
+            User.id.label("user_id"),
+            User.full_name,
+            User.email,
+        )
+        .where(
+            User.is_active.is_(True),
+            or_(
+                func.lower(User.full_name).like(search_pattern),
+                func.lower(User.email).like(search_pattern),
+            ),
+            ~select(OrganizationMembership.id)
+            .where(
+                OrganizationMembership.user_id == User.id,
+                OrganizationMembership.status == "active",
+            )
+            .exists(),
+            ~select(OrganizationMembership.id)
+            .where(
+                OrganizationMembership.user_id == User.id,
+                OrganizationMembership.organization_id == organization_id,
+            )
+            .exists(),
+        )
+        .order_by(User.full_name)
+        .limit(10)
+    ).all()
+
+    return [dict(user._mapping) for user in users]
+
+
+def assign_organization_member_by_platform_admin(
+    db: Session,
+    organization_id,
+    data: OrganizationMemberCreate,
+    platform_admin: User,
+) -> dict:
+    """Assign an existing user as manager or employee."""
+
+    if not platform_admin.is_platform_admin:
+        raise PermissionError("Only platform administrators can assign members.")
+
+    organization = db.get(Organization, organization_id)
+
+    if organization is None or not organization.is_active:
+        raise LookupError("An active organization was not found.")
+
+    user = db.scalar(select(User).where(User.email == data.email))
+
+    if user is None or not user.is_active:
+        raise LookupError("An active user with this email was not found.")
+
+    existing_membership = db.scalar(
+        select(OrganizationMembership).where(
+            OrganizationMembership.organization_id == organization_id,
+            OrganizationMembership.user_id == user.id,
+        )
+    )
+
+    if existing_membership:
+        raise ValueError("This user already has a membership in this organization.")
+
+    active_membership = db.scalar(
+        select(OrganizationMembership).where(
+            OrganizationMembership.user_id == user.id,
+            OrganizationMembership.status == "active",
+        )
+    )
+
+    if active_membership:
+        raise ValueError("This user already belongs to an active organization.")
+
+    new_membership = OrganizationMembership(
+        organization_id=organization_id,
+        user_id=user.id,
+        role=data.role,
+        status="active",
+    )
+
+    try:
+        db.add(new_membership)
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise ValueError(
+            "This user already belongs to an active organization or has a membership here."
+        ) from None
+
+    return {
+        "user_id": user.id,
+        "full_name": user.full_name,
+        "email": user.email,
+        "role": new_membership.role,
+    }
 
 
 def list_active_organization_members(

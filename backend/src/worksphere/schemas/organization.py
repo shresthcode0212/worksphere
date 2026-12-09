@@ -76,6 +76,12 @@ class OrganizationMemberResponse(BaseModel):
     role: str
 
 
+class EligibleOrganizationUserResponse(BaseModel):
+    user_id: UUID
+    full_name: str
+    email: EmailStr
+
+
 class OrganizationMemberCreate(BaseModel):
     email: EmailStr
     role: Literal["manager", "employee"]

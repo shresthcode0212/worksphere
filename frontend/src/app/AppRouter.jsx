@@ -9,6 +9,9 @@ import OrganizationMembersPage from '../features/organizations/OrganizationMembe
 import DashboardPage from '../features/dashboard/DashboardPage';
 import ProjectsPage from '../features/projects/ProjectsPage';
 import ProjectDetailsPage from '../features/projects/ProjectDetailsPage';
+import TasksPage from '../features/tasks/TasksPage';
+import SettingsPage from '../features/settings/SettingsPage';
+import ThemeToggle from '../features/theme/ThemeToggle';
 
 function PlaceholderPage({ title }) {
   return (
@@ -64,6 +67,7 @@ function PublicRoute({ children }) {
 export default function AppRouter() {
   return (
     <BrowserRouter>
+      <ThemeToggle />
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
@@ -107,7 +111,7 @@ export default function AppRouter() {
           path="/tasks"
           element={
             <ProtectedRoute>
-              <PlaceholderPage title="Tasks" />
+              <TasksPage />
             </ProtectedRoute>
           }
         />
@@ -116,7 +120,7 @@ export default function AppRouter() {
           path="/settings"
           element={
             <ProtectedRoute>
-              <PlaceholderPage title="Settings" />
+              <SettingsPage />
             </ProtectedRoute>
           }
         />

@@ -260,3 +260,149 @@
     width: auto;
   }
 }
+.assignment-panel {
+  margin-top: 24px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.assignment-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.assignment-panel-header h2 {
+  margin: 0 0 8px;
+}
+
+.assignment-panel-header p {
+  margin: 0;
+  color: #64748b;
+}
+
+.assignment-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 520px;
+}
+
+.assignment-panel input,
+.assignment-panel select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.assignment-panel button {
+  width: fit-content;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #1f2937;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.assignment-panel button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.assignment-suggestions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.assignment-suggestions li + li {
+  border-top: 1px solid #e5e7eb;
+}
+
+.assignment-suggestions li button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  background: #ffffff;
+  color: #1f2937;
+  text-align: left;
+}
+
+.assignment-suggestions li button:hover {
+  background: #f1f5f9;
+}
+
+.assignment-suggestions li span {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .assignment-panel {
+    padding: 16px;
+  }
+
+  .assignment-panel-header {
+    align-items: flex-start;
+  }
+}
+.assign-member-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 16px;
+  border: 1px solid #334155;
+  border-radius: 9px;
+  background: #1e293b;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.assign-member-button:hover {
+  background: #334155;
+  border-color: #64748b;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgb(15 23 42 / 16%);
+}
+
+.assign-member-button:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.assign-member-button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.assign-member-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 14%);
+  font-size: 17px;
+  line-height: 1;
+}

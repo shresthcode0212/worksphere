@@ -1,0 +1,535 @@
+/* ========================================
+   WorkSphere — Global Dark Theme
+   ======================================== */
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --theme-bg: #0f172a;
+  --theme-surface: #1e293b;
+
+  --theme-border: #334155;
+  --theme-text: #e2e8f0;
+  --theme-muted: #94a3b8;
+  --theme-input: #172235;
+  --theme-hover: #334155;
+}
+
+/* Global page background and text */
+
+:root[data-theme='dark'],
+:root[data-theme='dark'] body {
+  background: var(--theme-bg);
+  color: var(--theme-text);
+}
+
+:root[data-theme='dark'] body {
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+/* Dashboard */
+
+:root[data-theme='dark'] .dashboard-layout,
+:root[data-theme='dark'] .dashboard-main,
+:root[data-theme='dark'] .dashboard-content-grid,
+:root[data-theme='dark'] .tasks-main,
+:root[data-theme='dark'] .projects-main,
+:root[data-theme='dark'] .settings-main,
+:root[data-theme='dark'] .organizations-page,
+:root[data-theme='dark'] .organizations-content,
+:root[data-theme='dark'] .organization-members-page,
+:root[data-theme='dark'] .project-details-main {
+  background: var(--theme-bg);
+  color: var(--theme-text);
+}
+
+:root[data-theme='dark'] .dashboard-sidebar {
+  background: #111827;
+}
+
+:root[data-theme='dark'] .dashboard-panel,
+:root[data-theme='dark'] .stat-card,
+:root[data-theme='dark'] .stat-card,
+:root[data-theme='dark'] .tasks-card,
+:root[data-theme='dark'] .tasks-summary-card,
+:root[data-theme='dark'] .projects-card,
+:root[data-theme='dark'] .projects-form-panel,
+:root[data-theme='dark'] .project-details-panel,
+:root[data-theme='dark'] .organizations-stat-card,
+:root[data-theme='dark'] .organization-card,
+:root[data-theme='dark'] .organizations-table-wrapper,
+:root[data-theme='dark'] .organization-members-panel,
+:root[data-theme='dark'] .settings-section,
+:root[data-theme='dark'] .assignment-panel {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+  box-shadow: none;
+}
+
+/* Headings and primary text */
+
+:root[data-theme='dark'] .dashboard-header,
+:root[data-theme='dark'] .dashboard-eyebrow,
+:root[data-theme='dark'] .projects-header,
+:root[data-theme='dark'] .projects-section-heading,
+:root[data-theme='dark'] .projects-results-heading,
+:root[data-theme='dark'] .tasks-header,
+:root[data-theme='dark'] .tasks-results-heading,
+:root[data-theme='dark'] .organizations-header,
+:root[data-theme='dark'] .organizations-eyebrow,
+:root[data-theme='dark'] .organization-members-header,
+:root[data-theme='dark'] .organization-members-section-heading,
+:root[data-theme='dark'] .settings-header,
+:root[data-theme='dark'] .project-details-header,
+:root[data-theme='dark'] .panel-heading,
+:root[data-theme='dark'] .project-info,
+:root[data-theme='dark'] .task-info,
+:root[data-theme='dark'] .task-row,
+:root[data-theme='dark'] .project-row {
+  color: var(--theme-text);
+}
+
+:root[data-theme='dark'] .dashboard-subtitle,
+:root[data-theme='dark'] .dashboard-message,
+:root[data-theme='dark'] .dashboard-empty,
+:root[data-theme='dark'] .projects-description,
+:root[data-theme='dark'] .projects-card-description,
+:root[data-theme='dark'] .tasks-empty,
+:root[data-theme='dark'] .organizations-description,
+:root[data-theme='dark'] .organizations-message,
+:root[data-theme='dark'] .organization-members-description,
+:root[data-theme='dark'] .organization-members-hint,
+:root[data-theme='dark'] .settings-unavailable,
+:root[data-theme='dark'] .settings-details,
+:root[data-theme='dark'] .header-date,
+:root[data-theme='dark'] .stat-caption,
+:root[data-theme='dark'] .sidebar-label {
+  color: var(--theme-muted);
+}
+
+/* Forms and controls */
+
+:root[data-theme='dark'] input,
+:root[data-theme='dark'] textarea,
+:root[data-theme='dark'] select {
+  background: var(--theme-input);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+
+:root[data-theme='dark'] input::placeholder,
+:root[data-theme='dark'] textarea::placeholder {
+  color: #8291a5;
+}
+
+:root[data-theme='dark'] input:focus,
+:root[data-theme='dark'] textarea:focus,
+:root[data-theme='dark'] select:focus {
+  border-color: #818cf8;
+}
+
+:root[data-theme='dark'] .projects-filter,
+:root[data-theme='dark'] .projects-search,
+:root[data-theme='dark'] .tasks-toolbar,
+:root[data-theme='dark'] .organizations-toolbar,
+:root[data-theme='dark'] .organizations-filters,
+:root[data-theme='dark'] .organization-members-form,
+:root[data-theme='dark'] .organization-member-search {
+  color: var(--theme-text);
+}
+
+/* Tables and lists */
+
+:root[data-theme='dark'] .organizations-table,
+:root[data-theme='dark'] .organization-members-table {
+  color: var(--theme-text);
+}
+
+:root[data-theme='dark'] th,
+:root[data-theme='dark'] td {
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+
+:root[data-theme='dark'] tr:hover,
+:root[data-theme='dark'] .project-row:hover,
+:root[data-theme='dark'] .task-row:hover {
+  background: var(--theme-hover);
+}
+
+:root[data-theme='dark'] .assignment-suggestions,
+:root[data-theme='dark'] .organization-member-dropdown {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+
+:root[data-theme='dark'] .assignment-suggestions button,
+:root[data-theme='dark'] .organization-member-option {
+  color: var(--theme-text);
+}
+
+:root[data-theme='dark'] .assignment-suggestions button:hover,
+:root[data-theme='dark'] .organization-member-option:hover {
+  background: var(--theme-hover);
+}
+
+/* Authentication and organization forms */
+
+:root[data-theme='dark'] .login-page,
+:root[data-theme='dark'] .organization-page {
+  background: var(--theme-bg);
+}
+
+:root[data-theme='dark'] .login-card,
+:root[data-theme='dark'] .organization-form {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+
+:root[data-theme='dark'] .login-card h1,
+:root[data-theme='dark'] .login-card label,
+:root[data-theme='dark'] .organization-form label {
+  color: var(--theme-text);
+}
+
+:root[data-theme='dark'] .login-description,
+:root[data-theme='dark'] .login-footer {
+  color: var(--theme-muted);
+}
+
+/* Settings and separators */
+
+:root[data-theme='dark'] .settings-section,
+:root[data-theme='dark'] .settings-security-row,
+:root[data-theme='dark'] .project-task-row,
+:root[data-theme='dark'] .project-member-row,
+:root[data-theme='dark'] .task-summary-item {
+  border-color: var(--theme-border);
+}
+
+:root[data-theme='dark'] .project-manager-form,
+:root[data-theme='dark'] .project-manager-current,
+:root[data-theme='dark'] .project-no-manager {
+  background: var(--theme-surface-raised);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+
+/* Links and secondary buttons */
+
+:root[data-theme='dark'] a {
+  color: #a5b4fc;
+}
+
+:root[data-theme='dark'] .projects-secondary-button,
+:root[data-theme='dark'] .organizations-back-link,
+:root[data-theme='dark'] .organization-members-back,
+:root[data-theme='dark'] .project-back-link {
+  color: #c7d2fe;
+}
+
+/* Theme toggle */
+
+:root[data-theme='dark'] .theme-toggle {
+  background: #1e293b;
+  border-color: #475569;
+  color: #facc15;
+}
+
+/* White navigation sidebar in dark mode */
+
+:root[data-theme='dark'] .dashboard-sidebar {
+  background: #ffffff;
+  border-right: 1px solid #e5e7eb;
+}
+
+:root[data-theme='dark'] .dashboard-brand,
+:root[data-theme='dark'] .sidebar-user,
+:root[data-theme='dark'] .user-details,
+:root[data-theme='dark'] .dashboard-nav .nav-link {
+  color: #1e293b;
+}
+
+:root[data-theme='dark'] .sidebar-label,
+:root[data-theme='dark'] .sidebar-label-spaced {
+  color: #64748b;
+}
+
+:root[data-theme='dark'] .dashboard-nav .nav-link:hover {
+  background: #f1f5f9;
+  color: #4338ca;
+}
+
+:root[data-theme='dark'] .dashboard-nav .nav-link.active {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+:root[data-theme='dark'] .dashboard-sidebar .logout-button {
+  color: #334155;
+}
+
+:root[data-theme='dark'] .dashboard-sidebar .logout-button:hover {
+  background: #f1f5f9;
+  color: #b91c1c;
+}
+
+/* ========================================
+   Dark mode — readable text palette
+   ======================================== */
+
+:root[data-theme='dark'] {
+  --theme-text: #f8fafc;
+  --theme-muted: #cbd5e1;
+}
+
+/* Main page text */
+
+:root[data-theme='dark'] body,
+:root[data-theme='dark'] h1,
+:root[data-theme='dark'] h2,
+:root[data-theme='dark'] h3,
+:root[data-theme='dark'] h4,
+:root[data-theme='dark'] h5,
+:root[data-theme='dark'] h6,
+:root[data-theme='dark'] p,
+:root[data-theme='dark'] label,
+:root[data-theme='dark'] th,
+:root[data-theme='dark'] td,
+:root[data-theme='dark'] li,
+:root[data-theme='dark'] strong,
+:root[data-theme='dark'] .dashboard-header,
+:root[data-theme='dark'] .projects-header,
+:root[data-theme='dark'] .tasks-header,
+:root[data-theme='dark'] .organizations-header,
+:root[data-theme='dark'] .settings-header,
+:root[data-theme='dark'] .project-details-header {
+  color: #f8fafc;
+}
+
+/* Secondary and descriptive text */
+
+:root[data-theme='dark'] .dashboard-subtitle,
+:root[data-theme='dark'] .projects-description,
+:root[data-theme='dark'] .projects-card-description,
+:root[data-theme='dark'] .organizations-description,
+:root[data-theme='dark'] .organization-members-description,
+:root[data-theme='dark'] .organization-members-hint,
+:root[data-theme='dark'] .login-description,
+:root[data-theme='dark'] .login-footer,
+:root[data-theme='dark'] .settings-details,
+:root[data-theme='dark'] .header-date,
+:root[data-theme='dark'] .stat-caption,
+:root[data-theme='dark'] .sidebar-label,
+:root[data-theme='dark'] .sidebar-label-spaced {
+  color: #cbd5e1;
+}
+
+/* Inputs and placeholders */
+
+:root[data-theme='dark'] input,
+:root[data-theme='dark'] textarea,
+:root[data-theme='dark'] select {
+  color: #f8fafc;
+}
+
+:root[data-theme='dark'] input::placeholder,
+:root[data-theme='dark'] textarea::placeholder {
+  color: #a8b5c7;
+  opacity: 1;
+}
+
+/* Links and interactive text */
+
+:root[data-theme='dark'] a {
+  color: #a5b4fc;
+}
+
+/* Preserve dark text on the white navigation sidebar */
+
+:root[data-theme='dark'] .dashboard-sidebar,
+:root[data-theme='dark'] .dashboard-sidebar * {
+  color: #1e293b;
+}
+
+:root[data-theme='dark'] .dashboard-sidebar .sidebar-label,
+:root[data-theme='dark'] .dashboard-sidebar .sidebar-label-spaced {
+  color: #64748b;
+}
+
+:root[data-theme='dark'] .dashboard-sidebar .nav-link.active {
+  color: #5b21b6;
+}
+
+/* Profile section — white sidebar in dark mode */
+
+:root[data-theme='dark'] .sidebar-user {
+  border-top-color: #e2e8f0;
+}
+
+:root[data-theme='dark'] .sidebar-user .user-avatar {
+  background: #ede9fe;
+  color: #5b21b6;
+  border: 1px solid #ddd6fe;
+}
+
+:root[data-theme='dark'] .sidebar-user .user-details strong {
+  color: #1e293b;
+}
+
+:root[data-theme='dark'] .sidebar-user .user-details span {
+  color: #64748b;
+}
+
+:root[data-theme='dark'] .sidebar-user .logout-button {
+  color: #475569;
+}
+
+/* Project page — search bar */
+:root[data-theme='dark'] .projects-search {
+  background: #172235;
+  border-color: #475569;
+}
+
+:root[data-theme='dark'] .projects-search span {
+  color: #cbd5e1;
+}
+
+:root[data-theme='dark'] .projects-search input {
+  color: #f8fafc;
+}
+
+:root[data-theme='dark'] .projects-search input::placeholder {
+  color: #94a3b8;
+}
+
+/* Project page — status badges */
+:root[data-theme='dark'] .projects-status {
+  background: #334155;
+  color: #e2e8f0;
+}
+
+:root[data-theme='dark'] .projects-status.active {
+  background: #14532d;
+  color: #bbf7d0;
+}
+
+:root[data-theme='dark'] .projects-status.archived {
+  background: #374151;
+  color: #d1d5db;
+}
+
+/* Organization members — Add Member button */
+:root[data-theme='dark'] .organization-members-form button[type='submit'] {
+  background: #6366f1;
+  border-color: #6366f1;
+  color: #ffffff;
+}
+
+:root[data-theme='dark'] .organization-members-form button[type='submit']:hover:not(:disabled) {
+  background: #4f46e5;
+  border-color: #4f46e5;
+}
+
+:root[data-theme='dark'] .organization-members-form button[type='submit']:disabled {
+  background: #475569;
+  border-color: #475569;
+  color: #cbd5e1;
+}
+
+/* Project page — search bar */
+:root[data-theme='dark'] .projects-search {
+  background: #172235;
+  border-color: #475569;
+}
+
+:root[data-theme='dark'] .projects-search span {
+  color: #cbd5e1;
+}
+
+:root[data-theme='dark'] .projects-search input {
+  color: #f8fafc;
+}
+
+:root[data-theme='dark'] .projects-search input::placeholder {
+  color: #94a3b8;
+}
+
+/* Project page — status badges */
+:root[data-theme='dark'] .projects-status {
+  background: #334155;
+  color: #e2e8f0;
+}
+
+:root[data-theme='dark'] .projects-status.active {
+  background: #14532d;
+  color: #bbf7d0;
+}
+
+:root[data-theme='dark'] .projects-status.archived {
+  background: #374151;
+  color: #d1d5db;
+}
+
+/* Organization members — Add Member button */
+:root[data-theme='dark'] .organization-members-form button[type='submit'] {
+  background: #6366f1;
+  border-color: #6366f1;
+  color: #ffffff;
+}
+
+:root[data-theme='dark'] .organization-members-form button[type='submit']:hover:not(:disabled) {
+  background: #4f46e5;
+  border-color: #4f46e5;
+}
+
+:root[data-theme='dark'] .organization-members-form button[type='submit']:disabled {
+  background: #475569;
+  border-color: #475569;
+  color: #cbd5e1;
+}
+
+/* Project status filter — dark mode */
+:root[data-theme='dark'] .projects-filters {
+  background: #263449;
+  border: 1px solid #475569;
+}
+
+:root[data-theme='dark'] .projects-filter {
+  color: #cbd5e1;
+}
+
+:root[data-theme='dark'] .projects-filter:hover:not(.active) {
+  background: #334155;
+  color: #ffffff;
+}
+
+:root[data-theme='dark'] .projects-filter.active {
+  background: #6366f1;
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+}
+
+/* Project empty state — dark mode */
+:root[data-theme='dark'] .projects-empty {
+  background: #1e293b;
+  border-color: #475569;
+}
+
+:root[data-theme='dark'] .projects-empty h2 {
+  color: #f8fafc;
+}
+
+:root[data-theme='dark'] .projects-empty p {
+  color: #cbd5e1;
+}
+
+:root[data-theme='dark'] .projects-empty-icon {
+  background: #312e81;
+  color: #c4b5fd;
+}

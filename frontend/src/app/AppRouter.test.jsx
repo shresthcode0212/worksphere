@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AppRouter from './AppRouter';
 import { AuthProvider } from '../features/auth/AuthContext';
+import { ThemeProvider } from '../features/theme/ThemeContext';
 
 const { loginMock, registerMock, logoutMock, refreshTokensMock } = vi.hoisted(() => ({
   loginMock: vi.fn(),
@@ -32,9 +33,11 @@ function renderApp(initialPath) {
   window.history.pushState({}, '', initialPath);
 
   return render(
-    <AuthProvider>
-      <AppRouter />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppRouter />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 
@@ -93,7 +96,7 @@ describe('AppRouter authentication', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: 'Dashboard',
+        name: 'Good day, Test.',
       })
     ).toBeInTheDocument();
   });

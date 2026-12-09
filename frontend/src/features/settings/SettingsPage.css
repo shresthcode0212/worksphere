@@ -1,0 +1,156 @@
+.settings-main {
+  width: 100%;
+}
+
+.settings-header {
+  margin-bottom: 28px;
+}
+
+.settings-header h1 {
+  color: #20212a;
+  font-size: 32px;
+  letter-spacing: -1px;
+  margin: 0 0 7px;
+}
+
+.settings-section {
+  padding: 24px;
+  margin-bottom: 18px;
+  background: #fff;
+  border: 1px solid #ececf1;
+  border-radius: 12px;
+}
+
+.settings-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #f0f0f4;
+}
+
+.settings-section h2 {
+  color: #292a35;
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+
+.settings-section p {
+  color: #858796;
+  font-size: 12px;
+  margin: 0;
+}
+
+.settings-avatar {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: #f0eaff;
+  color: #8056d9;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.settings-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  padding-top: 22px;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-field span {
+  color: #858796;
+  font-size: 11px;
+}
+
+.settings-field strong {
+  overflow-wrap: anywhere;
+  color: #353642;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-field .settings-active {
+  color: #299b68;
+}
+
+.settings-field .settings-inactive {
+  color: #dc5b68;
+}
+
+.settings-security-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-top: 20px;
+}
+
+.settings-security-row strong {
+  display: block;
+  color: #353642;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.settings-unavailable {
+  padding: 6px 10px;
+  color: #858796;
+  background: #f4f4f7;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.settings-danger-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.settings-logout-button {
+  padding: 10px 17px;
+  color: #dc5b68;
+  background: #fff;
+  border: 1px solid #f0cbd0;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settings-logout-button:hover {
+  background: #fff5f6;
+}
+
+@media (max-width: 600px) {
+  .settings-header h1 {
+    font-size: 27px;
+  }
+
+  .settings-section {
+    padding: 18px;
+  }
+
+  .settings-details {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .settings-danger-section {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

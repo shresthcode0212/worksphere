@@ -1,0 +1,279 @@
+.tasks-main {
+  width: 100%;
+}
+
+.tasks-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.tasks-header h1 {
+  color: #20212a;
+  font-size: 32px;
+  letter-spacing: -1px;
+  margin: 0 0 7px;
+}
+
+.tasks-total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: right;
+}
+
+.tasks-total strong {
+  color: #8056d9;
+  font-size: 27px;
+}
+
+.tasks-total span {
+  color: #858796;
+  font-size: 11px;
+}
+
+.tasks-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+.tasks-summary-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 18px;
+  background: white;
+  border: 1px solid #ececf1;
+  border-radius: 12px;
+}
+
+.tasks-summary-card span {
+  color: #777989;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.tasks-summary-card strong {
+  color: #252631;
+  font-size: 23px;
+}
+
+.tasks-toolbar {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 190px 190px;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.tasks-toolbar input,
+.tasks-toolbar select,
+.tasks-card select {
+  min-width: 0;
+  padding: 11px 13px;
+  color: #353642;
+  background: white;
+  border: 1px solid #e5e5ec;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.tasks-toolbar input:focus,
+.tasks-toolbar select:focus,
+.tasks-card select:focus {
+  outline: 2px solid #c4b5fd;
+  border-color: #8056d9;
+}
+
+.tasks-results-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.tasks-results-heading h2 {
+  color: #252631;
+  font-size: 16px;
+}
+
+.tasks-results-heading span {
+  color: #858796;
+  font-size: 11px;
+}
+
+.tasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tasks-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+  padding: 17px;
+  background: white;
+  border: 1px solid #ececf1;
+  border-radius: 11px;
+  box-shadow: 0 3px 12px rgba(20, 20, 40, 0.025);
+}
+
+.tasks-card .task-priority {
+  flex-shrink: 0;
+  height: 38px;
+}
+
+.tasks-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tasks-card-info h3 {
+  overflow: hidden;
+  color: #353642;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0 0 5px;
+}
+
+.tasks-card-info a {
+  color: #8056d9;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.tasks-card-info a:hover {
+  text-decoration: underline;
+}
+
+.tasks-card-info p {
+  overflow: hidden;
+  color: #858796;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 6px;
+}
+
+.tasks-priority-label {
+  min-width: 48px;
+  color: #858796;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.tasks-priority-label.low {
+  color: #299b68;
+}
+
+.tasks-priority-label.medium {
+  color: #b78329;
+}
+
+.tasks-priority-label.high {
+  color: #d87937;
+}
+
+.tasks-priority-label.urgent {
+  color: #dc5b68;
+}
+
+.tasks-card select {
+  width: 135px;
+  padding: 8px;
+  text-transform: capitalize;
+}
+
+.tasks-card select:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.tasks-empty {
+  padding: 55px 25px;
+  text-align: center;
+  background: white;
+  border: 1px solid #ececf1;
+  border-radius: 12px;
+}
+
+.tasks-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  margin: 0 auto 15px;
+  border-radius: 13px;
+  background: #f0eaff;
+  color: #8056d9;
+  font-size: 24px;
+}
+
+.tasks-empty h2 {
+  color: #252631;
+  font-size: 16px;
+}
+
+.tasks-empty p {
+  color: #858796;
+  font-size: 12px;
+  margin-top: 9px;
+}
+
+@media (max-width: 900px) {
+  .tasks-toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tasks-toolbar input {
+    grid-column: 1 / -1;
+  }
+
+  .tasks-card {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .tasks-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tasks-header {
+    align-items: flex-start;
+  }
+
+  .tasks-header h1 {
+    font-size: 27px;
+  }
+
+  .tasks-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .tasks-toolbar input {
+    grid-column: auto;
+  }
+
+  .tasks-card {
+    gap: 10px;
+  }
+
+  .tasks-card-info {
+    flex-basis: calc(100% - 35px);
+  }
+
+  .tasks-card select {
+    margin-left: auto;
+  }
+}

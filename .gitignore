@@ -38,3 +38,6 @@ Thumbs.db
 build/
 tmp/
 temp/
+
+# Local database backups
+backups/

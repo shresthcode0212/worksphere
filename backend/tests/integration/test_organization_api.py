@@ -756,3 +756,180 @@ def test_deactivation_preserves_membership_and_reactivation_restores_access(clie
 
     assert client.get(membership_url, headers=member_headers).status_code == 200
     assert client.get(projects_url, headers=member_headers).status_code == 200
+
+
+@pytest.mark.parametrize("role", ["manager", "employee"])
+def test_platform_admin_can_assign_organization_member(client, db_session, role):
+    platform = register_user(client, "assignmentplatform@example.com", "Platform Admin")
+    register_user(client, "assignmentadmin@example.com", "Organization Admin")
+    register_user(client, "assignmentuser@example.com", "Assignment User")
+
+    make_platform_admin(db_session, "assignmentplatform@example.com")
+
+    headers = {"Authorization": f"Bearer {platform['access_token']}"}
+
+    organization_response = client.post(
+        "/api/v1/organizations",
+        headers=headers,
+        json={
+            "name": "Assignment Test Organization",
+            "slug": "assignment-test-org",
+            "admin_email": "assignmentadmin@example.com",
+        },
+    )
+    assert organization_response.status_code == 201
+
+    organization_id = organization_response.json()["id"]
+
+    response = client.post(
+        f"/api/v1/organizations/{organization_id}/members",
+        headers=headers,
+        json={
+            "email": "assignmentuser@example.com",
+            "role": role,
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["email"] == "assignmentuser@example.com"
+    assert response.json()["role"] == role
+
+
+def test_non_platform_admin_cannot_assign_organization_member(client, db_session):
+    platform = register_user(client, "assignmentaccessplatform@example.com", "Platform Admin")
+    normal_user = register_user(client, "assignmentaccessnormal@example.com", "Normal User")
+    register_user(client, "assignmentaccessadmin@example.com", "Organization Admin")
+    register_user(client, "assignmentaccesstarget@example.com", "Target User")
+
+    make_platform_admin(db_session, "assignmentaccessplatform@example.com")
+
+    platform_headers = {"Authorization": f"Bearer {platform['access_token']}"}
+
+    organization_response = client.post(
+        "/api/v1/organizations",
+        headers=platform_headers,
+        json={
+            "name": "Assignment Access Test",
+            "slug": "assignment-access-test",
+            "admin_email": "assignmentaccessadmin@example.com",
+        },
+    )
+    assert organization_response.status_code == 201
+
+    organization_id = organization_response.json()["id"]
+
+    response = client.post(
+        f"/api/v1/organizations/{organization_id}/members",
+        headers={"Authorization": f"Bearer {normal_user['access_token']}"},
+        json={
+            "email": "assignmentaccesstarget@example.com",
+            "role": "employee",
+        },
+    )
+
+    assert response.status_code == 403
+
+
+def test_platform_admin_can_search_eligible_organization_users(client, db_session):
+    platform = register_user(client, "assignmentsearchplatform@example.com", "Platform Admin")
+    register_user(client, "assignmentsearchadmin@example.com", "Organization Admin")
+    register_user(client, "assignmentsearchuser@example.com", "Search Target User")
+
+    make_platform_admin(db_session, "assignmentsearchplatform@example.com")
+
+    headers = {"Authorization": f"Bearer {platform['access_token']}"}
+
+    organization_response = client.post(
+        "/api/v1/organizations",
+        headers=headers,
+        json={
+            "name": "Assignment Search Test",
+            "slug": "assignment-search-test",
+            "admin_email": "assignmentsearchadmin@example.com",
+        },
+    )
+    assert organization_response.status_code == 201
+
+    organization_id = organization_response.json()["id"]
+
+    response = client.get(
+        f"/api/v1/organizations/{organization_id}/members/search",
+        headers=headers,
+        params={"q": "Search Target"},
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["email"] == "assignmentsearchuser@example.com"
+
+
+def test_non_platform_admin_cannot_search_assignment_users(client, db_session):
+    platform = register_user(client, "searchaccessplatform@example.com", "Platform Admin")
+    normal_user = register_user(client, "searchaccessnormal@example.com", "Normal User")
+    register_user(client, "searchaccessadmin@example.com", "Organization Admin")
+
+    make_platform_admin(db_session, "searchaccessplatform@example.com")
+
+    headers = {"Authorization": f"Bearer {platform['access_token']}"}
+
+    organization_response = client.post(
+        "/api/v1/organizations",
+        headers=headers,
+        json={
+            "name": "Search Access Test",
+            "slug": "search-access-test",
+            "admin_email": "searchaccessadmin@example.com",
+        },
+    )
+    assert organization_response.status_code == 201
+
+    organization_id = organization_response.json()["id"]
+
+    response = client.get(
+        f"/api/v1/organizations/{organization_id}/members/search",
+        headers={"Authorization": f"Bearer {normal_user['access_token']}"},
+        params={"q": "Search"},
+    )
+
+    assert response.status_code == 403
+
+
+def test_platform_admin_cannot_assign_member_to_inactive_organization(client, db_session):
+    platform = register_user(client, "inactiveassignplatform@example.com", "Platform Admin")
+    register_user(client, "inactiveassignadmin@example.com", "Organization Admin")
+    register_user(client, "inactiveassigntarget@example.com", "Target User")
+
+    make_platform_admin(db_session, "inactiveassignplatform@example.com")
+
+    headers = {"Authorization": f"Bearer {platform['access_token']}"}
+
+    organization_response = client.post(
+        "/api/v1/organizations",
+        headers=headers,
+        json={
+            "name": "Inactive Assignment Test",
+            "slug": "inactive-assignment-test",
+            "admin_email": "inactiveassignadmin@example.com",
+        },
+    )
+    assert organization_response.status_code == 201
+
+    organization_id = organization_response.json()["id"]
+
+    deactivate_response = client.patch(
+        f"/api/v1/organizations/{organization_id}/status",
+        headers=headers,
+        json={"is_active": False},
+    )
+    assert deactivate_response.status_code == 200
+
+    response = client.post(
+        f"/api/v1/organizations/{organization_id}/members",
+        headers=headers,
+        json={
+            "email": "inactiveassigntarget@example.com",
+            "role": "employee",
+        },
+    )
+
+    assert response.status_code == 404

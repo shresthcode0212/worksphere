@@ -7,6 +7,7 @@ from worksphere.db.dependencies import get_db
 from worksphere.models.user import User
 from worksphere.schemas.organization import (
     ActiveOrganizationMembershipResponse,
+    EligibleOrganizationUserResponse,
     OrganizationCreate,
     OrganizationMemberCreate,
     OrganizationMemberResponse,
@@ -20,10 +21,13 @@ from worksphere.security.dependencies import (
 )
 from worksphere.services.organizations import (
     add_organization_member,
+    assign_organization_member_by_platform_admin,
     create_organization,
     get_organization,
     list_active_organization_members,
     list_organizations,
+    search_eligible_organization_users,
+    search_users_for_platform_assignment,
     set_organization_active,
     update_organization,
 )
@@ -149,6 +153,70 @@ def add_organization_member_endpoint(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
         ) from exc
+
+
+@router.get(
+    "/members/search",
+    response_model=list[EligibleOrganizationUserResponse],
+)
+def search_organization_users_endpoint(
+    q: str,
+    db: Session = Depends(get_db),
+    membership=Depends(get_active_organization_membership),
+):
+    """Search active users eligible to join the current organization."""
+
+    try:
+        return search_eligible_organization_users(db, membership, q)
+
+    except PermissionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(exc),
+        ) from exc
+
+
+@router.get(
+    "/{organization_id}/members/search",
+    response_model=list[EligibleOrganizationUserResponse],
+)
+def search_users_for_assignment_endpoint(
+    organization_id: UUID,
+    q: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Search eligible users for platform-admin assignment."""
+
+    try:
+        return search_users_for_platform_assignment(db, organization_id, current_user, q)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post(
+    "/{organization_id}/members",
+    response_model=OrganizationMemberResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def assign_organization_member_endpoint(
+    organization_id: UUID,
+    data: OrganizationMemberCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Assign a manager or employee as platform administrator."""
+
+    try:
+        return assign_organization_member_by_platform_admin(db, organization_id, data, current_user)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
 @router.get(

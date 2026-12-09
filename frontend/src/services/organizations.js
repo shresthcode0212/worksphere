@@ -33,3 +33,24 @@ export function addOrganizationMember({ email, role }, accessToken) {
     body: { email, role },
   });
 }
+export function searchEligibleOrganizationUsers(query, accessToken) {
+  return apiRequest(`/organizations/members/search?q=${encodeURIComponent(query)}`, {
+    token: accessToken,
+  });
+}
+export function searchUsersForPlatformAssignment(organizationId, query, accessToken) {
+  return apiRequest(
+    `/organizations/${organizationId}/members/search?q=${encodeURIComponent(query)}`,
+    {
+      token: accessToken,
+    }
+  );
+}
+
+export function assignOrganizationMember(organizationId, { email, role }, accessToken) {
+  return apiRequest(`/organizations/${organizationId}/members`, {
+    method: 'POST',
+    token: accessToken,
+    body: { email, role },
+  });
+}
